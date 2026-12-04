@@ -7,8 +7,8 @@ keymap('i', 'jk', '<Esc><Esc>', opts)
 keymap('n', '\\', '<cmd>bd<CR>', opts)
 
 -- map C-s to save the file, in all the modes
-keymap('n', '<C-S>', '<Cmd>silent! update | redraw<CR>', { desc = 'Save', })
-keymap({ 'i', 'x' }, '<C-S>', '<Esc><Cmd>silent! update | redraw<CR>', { desc = 'Save and go to Normal mode', })
+keymap('n', '<C-S>', '<Cmd>silent! update | redraw<CR>', { desc = 'Save' })
+keymap({ 'i', 'x' }, '<C-S>', '<Esc><Cmd>silent! update | redraw<CR>', { desc = 'Save and go to Normal mode' })
 
 -- keep searches centered on screen
 local keys_to_center = { 'n', 'N', '*', '#', 'g*', 'g#', '{', '}', '<C-u>', '<C-d>' }
@@ -17,7 +17,7 @@ for _, key in ipairs(keys_to_center) do
 end
 
 -- toggle spell
-keymap('n', '<leader>ss', '<Cmd>set spell!<CR>', { desc = 'Toggle spell checking' })
+keymap('n', '<Leader>ss', '<Cmd>set spell!<CR>', { desc = 'Toggle spell checking' })
 
 -- join lines keeping the cursor position
 keymap('n', 'J', 'mzJ`z', opts)
@@ -39,12 +39,6 @@ keymap('x', 'g/', '<esc>/\\%V', { silent = false, desc = 'Search inside visual s
 keymap('v', '<', '<gv', opts)
 keymap('v', '>', '>gv', opts)
 
--- -- switch between splits using ctrl + {h,j,k,l}
--- keymap({ 'i', 'n', 't' }, '<C-h>', '<C-\\><C-N><C-w>h', opts)
--- keymap({ 'i', 'n', 't' }, '<C-j>', '<C-\\><C-N><C-w>j', opts)
--- keymap({ 'i', 'n', 't' }, '<C-k>', '<C-\\><C-N><C-w>k', opts)
--- keymap({ 'i', 'n', 't' }, '<C-l>', '<C-\\><C-N><C-w>l', opts)
-
 -- no K or arrow keys
 keymap('n', '<K>', '<NOP>', opts)
 local keys_to_disable = { '<Down>', '<Up>', '<Left>', '<Right>' }
@@ -53,8 +47,8 @@ for _, key in ipairs(keys_to_disable) do
 end
 
 -- diagnostic keymaps
-keymap('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic Quickfix list' })
-keymap('n', '<leader>k', '<Cmd>lua vim.diagnostic.open_float()<CR>', { desc = 'Open diagnostic Quickfix list' })
+keymap('n', '<Leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic Quickfix list' })
+keymap('n', '<Leader>k', '<Cmd>lua vim.diagnostic.open_float()<CR>', { desc = 'Open diagnostic float' })
 
 -- https://github.com/mhinz/vim-galore#saner-behavior-of-n-and-n
 -- stylua: ignore start
@@ -66,20 +60,20 @@ keymap('x', 'N', "'nN'[v:searchforward]", { expr = true, desc = 'Prev Search Res
 keymap('o', 'N', "'nN'[v:searchforward]", { expr = true, desc = 'Prev Search Result' })
 
 -- fzf-lua
-keymap('n', '<leader>sf', '<Cmd>FzfLua files<CR>', { desc = 'Search Files' })
-keymap('n', '<leader>sg', '<Cmd>FzfLua live_grep<CR>', { desc = 'Search Grep' })
-keymap('n', '<leader>sm', '<Cmd>FzfLua marks<CR>', { desc = 'Search Marks' })
-keymap('n', '<leader>sk', '<Cmd>FzfLua keymaps<CR>', { desc = 'Search Keymaps' })
-keymap('n', '<leader>sb', '<Cmd>FzfLua buffers<CR>', { desc = 'Search Buffers' })
-keymap('n', '<leader>sw', '<Cmd>FzfLua grep_cword<CR>', { desc = 'Search Word' })
-keymap('n', '<leader>sh', '<Cmd>FzfLua helptags<CR>', { desc = 'Search Help Tags' })
-keymap('n', '<leader>sp', '<Cmd>FzfLua spell_suggest<CR>', { desc = 'Spelling Suggestions' })
-keymap('n', '<leader>gc', '<Cmd>FzfLua git_commits<CR>', { desc = 'Browse File Commits' })
-keymap('n', '<leader>gs', '<Cmd>FzfLua git_status<CR>', { desc = 'Browse Git Status' })
-keymap('n', '<leader>cd', '<Cmd>FzfLua lsp_definitions<CR>', { desc = 'Jump to Definition' })
-keymap('n', '<leader>ci', '<Cmd>FzfLua lsp_implementations<CR>', { desc = 'Jump to Implementations' })
-keymap('n', '<leader>cr', '<Cmd>FzfLua lsp_references <CR>', { desc = 'LSP References' })
-keymap('n', '<leader><leader>', '<Cmd>FzfLua resume<CR>', { desc = 'Resume FZF search' })
+keymap('n', '<Leader>sf', '<Cmd>FzfLua files<CR>', { desc = 'Search Files' })
+keymap('n', '<Leader>sg', '<Cmd>FzfLua live_grep<CR>', { desc = 'Search Grep' })
+keymap('n', '<Leader>sm', '<Cmd>FzfLua marks<CR>', { desc = 'Search Marks' })
+keymap('n', '<Leader>sk', '<Cmd>FzfLua keymaps<CR>', { desc = 'Search Keymaps' })
+keymap('n', '<Leader>sb', '<Cmd>FzfLua buffers<CR>', { desc = 'Search Buffers' })
+keymap('n', '<Leader>sw', '<Cmd>FzfLua grep_cword<CR>', { desc = 'Search Word' })
+keymap('n', '<Leader>sh', '<Cmd>FzfLua helptags<CR>', { desc = 'Search Help Tags' })
+keymap('n', '<Leader>sp', '<Cmd>FzfLua spell_suggest<CR>', { desc = 'Spelling Suggestions' })
+keymap('n', '<Leader>gc', '<Cmd>FzfLua git_commits<CR>', { desc = 'Browse File Commits' })
+keymap('n', '<Leader>gs', '<Cmd>FzfLua git_status<CR>', { desc = 'Browse Git Status' })
+keymap('n', '<Leader>cd', '<Cmd>FzfLua lsp_definitions<CR>', { desc = 'Jump to Definition' })
+keymap('n', '<Leader>ci', '<Cmd>FzfLua lsp_implementations<CR>', { desc = 'Jump to Implementations' })
+keymap('n', '<Leader>cr', '<Cmd>FzfLua lsp_references <CR>', { desc = 'LSP References' })
+keymap('n', '<Leader><Leader>', '<Cmd>FzfLua resume<CR>', { desc = 'Resume FZF search' })
 -- stylua: ignore end
 
 -- oil
@@ -111,4 +105,4 @@ local function pack_clean()
     end
 end
 
-vim.keymap.set("n", "<leader>pc", pack_clean)
+keymap("n", "<Leader>pc", pack_clean, { desc = 'Remove unused plugins' })

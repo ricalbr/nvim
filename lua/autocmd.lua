@@ -4,7 +4,7 @@ local function augroup(name)
 end
 
 -- dont list quickfix buffers
-autocmd('Filetype', {
+autocmd('FileType', {
     group = augroup 'quickfix',
     pattern = 'qf',
     callback = function()
@@ -15,7 +15,7 @@ autocmd('Filetype', {
 -- map q to :close for utility buffers
 autocmd({ 'FileType' }, {
     group = augroup 'close_with_q',
-    pattern = { 'git', 'help', 'man', 'lspinfo', 'oil', '' },
+    pattern = { 'git', 'help', 'man', 'lspinfo', 'oil', 'qf' },
     callback = function(event)
         vim.bo[event.buf].buflisted = false
         vim.schedule(function()
@@ -35,7 +35,7 @@ autocmd({ 'FileType' }, {
 autocmd({ 'FocusGained', 'TermClose', 'TermLeave' }, {
     group = augroup 'checktime',
     callback = function()
-        if vim.o.buftype ~= 'nofile' then
+        if vim.bo.buftype ~= 'nofile' then
             vim.cmd 'checktime'
         end
     end,
@@ -93,9 +93,9 @@ autocmd("BufWritePre", {
     end,
 })
 
--- nohighlight, vim-cool substitute
-vim.api.nvim_create_autocmd('CursorMoved', {
-    group = vim.api.nvim_create_augroup('auto-hlsearch', { clear = true }),
+-- nohighlight when search count is zero (vim-cool substitute)
+autocmd('CursorMoved', {
+    group = augroup 'auto_hlsearch',
     callback = function()
         if vim.v.hlsearch == 1 and vim.fn.searchcount().exact_match == 0 then
             vim.schedule(function() vim.cmd.nohlsearch() end)
@@ -103,16 +103,16 @@ vim.api.nvim_create_autocmd('CursorMoved', {
     end
 })
 
-vim.api.nvim_create_autocmd('LspAttach', {
-    group = vim.api.nvim_create_augroup('my.lsp', {}),
+-- LSP auto-format on save
+autocmd('LspAttach', {
+    group = augroup 'lsp_format',
     callback = function(args)
         local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
 
-        -- auto-format ("lint") on save.
         if not client:supports_method('textDocument/willSaveWaitUntil')
             and client:supports_method('textDocument/formatting') then
-            vim.api.nvim_create_autocmd('BufWritePre', {
-                group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
+            autocmd('BufWritePre', {
+                group = augroup 'lsp_format',
                 buffer = args.buf,
                 callback = function()
                     vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })

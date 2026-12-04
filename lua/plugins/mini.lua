@@ -4,21 +4,8 @@ require('mini.jump').setup()
 require('mini.pairs').setup()
 require('mini.trailspace').setup()
 require('mini.icons').setup()
--- -- {{{ mini.snippets
--- require('mini.snippets').setup {
---     -- dependencies = 'rafamadriz/friendly-snippets',
---     opts = function()
---         local snippets = require 'mini.snippets'
---         return {
---             snippets = {
---                 snippets.gen_loader.from_file '$XDG_CONFIG_HOME/nvim/snippets/cpp.json',
---                 snippets.gen_loader.from_lang(),
---             },
---         }
---     end,
--- }
--- -- }}}
--- {{{ mini.indentscope
+
+-- mini.indentscope
 require('mini.indentscope').setup {
     symbol = '│',
     draw = {
@@ -26,8 +13,8 @@ require('mini.indentscope').setup {
         animation = function() return 0 end,
     },
 }
--- }}}
--- {{{ mini.diff
+
+-- mini.diff
 require('mini.diff').setup {
     view = {
         style = 'sign',
@@ -35,11 +22,11 @@ require('mini.diff').setup {
     },
     mappings = { apply = 'ha', reset = 'hr' },
 }
--- toggle git diff,
+-- toggle git diff
 vim.keymap.set('n', '<Leader>gf', [[:<C-u>lua MiniDiff.toggle_overlay()<CR>]],
     { silent = true, desc = 'Toggle Git diff' })
--- }}}
--- {{{ mini.surround
+
+-- mini.surround
 require('mini.surround').setup {
     mappings = {
         add            = 'ys', --  default  'sa'
@@ -61,20 +48,24 @@ vim.keymap.set('x', 'S', [[:<C-u>lua MiniSurround.add('visual')<CR>]], { silent 
 
 -- make special mapping for "add surrounding for line"
 vim.keymap.set('n', 'yss', 'ys_', { remap = true })
--- }}}
--- {{{ mini.statusline
+
+-- mini.statusline - cache git branch to avoid spawning process on every render
+vim.api.nvim_create_autocmd({ 'BufWritePost', 'DirChanged' }, {
+    pattern = '*',
+    callback = function() vim.b._cached_branch = nil end,
+})
+
 require('mini.statusline').setup {
     content = {
         active = function()
             local mode, mode_hl = MiniStatusline.section_mode { trunc_width = 120 }
 
             local function branch_name()
-                local branch = vim.fn.system "git branch --show-current 2> /dev/null | tr -d '\n'"
-                if branch ~= '' then
-                    return ' ' .. branch
-                else
-                    return ''
+                if not vim.b._cached_branch then
+                    local branch = vim.fn.system "git branch --show-current 2> /dev/null | tr -d '\n'"
+                    vim.b._cached_branch = (branch ~= '' and '  ' .. branch) or ''
                 end
+                return vim.b._cached_branch
             end
 
             local function lsp()
@@ -90,19 +81,20 @@ require('mini.statusline').setup {
                     count[k] = vim.tbl_count(vim.diagnostic.get(0, { severity = level }))
                 end
 
-                local errors = ' ' .. count['errors'] .. ' '
-                local warnings = ' ' .. count['warnings'] .. ' '
-                local hints = ''
-                local info = ''
-
-                if count['hints'] ~= 0 then
-                    hints = ' ' .. count['hints'] .. ' '
+                local parts = {}
+                if count['errors'] > 0 then
+                    table.insert(parts, ' ' .. count['errors'])
                 end
-                if count['info'] ~= 0 then
-                    info = ' ' .. count['info'] .. ' '
+                if count['warnings'] > 0 then
+                    table.insert(parts, ' ' .. count['warnings'])
                 end
-
-                return errors .. warnings .. hints .. info
+                if count['hints'] > 0 then
+                    table.insert(parts, ' ' .. count['hints'])
+                end
+                if count['info'] > 0 then
+                    table.insert(parts, ' ' .. count['info'])
+                end
+                return table.concat(parts, ' ')
             end
 
             local function fileencoding()
@@ -123,18 +115,16 @@ require('mini.statusline').setup {
                 if vim.bo.filetype == 'alpha' then
                     return ''
                 end
-                return string.format(' %d:%d', vim.fn.line('.'), vim.fn.col('.'))
+                return string.format(' %d:%d', vim.fn.line('.'), vim.fn.col('.'))
             end
-
 
             return MiniStatusline.combine_groups {
                 { hl = mode_hl,  strings = { mode:upper() } },
                 '%<', -- Mark general truncate point
-                { hl = 'Normal', strings = { branch_name(), '    ', lsp() } },
+                { hl = 'Normal', strings = { branch_name(), lsp() } },
                 '%=', -- End left alignment
-                { hl = 'Normal', strings = { filename(), "    ", filetype, fileencoding(), lineinfo() } },
+                { hl = 'Normal', strings = { filename(), "  ", filetype, fileencoding(), lineinfo() } },
             }
         end,
     },
 }
--- }}}
