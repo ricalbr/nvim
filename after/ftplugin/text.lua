@@ -10,8 +10,8 @@ vim.opt_local.showbreak = "↳ "
 vim.opt_local.conceallevel = 0
 
 -- tabs & indentation suited for prose
-vim.opt.autoindent = true
-vim.opt.smartindent = true
+vim.opt_local.autoindent = true
+vim.opt_local.smartindent = true
 vim.opt_local.expandtab = true
 vim.opt_local.shiftwidth = 4
 vim.opt_local.tabstop = 4
@@ -25,4 +25,4 @@ vim.opt_local.formatoptions:remove({ "c", "r", "o" })
 vim.opt_local.hlsearch = false
 
 -- Goyo keymap
-vim.keymap.set('n', '<Leader>ml', '<Cmd>Goyo<CR>', { desc = 'Toggle Goyo' })
+vim.keymap.set('n', '<Leader>ml', '<Cmd>Goyo<CR>', { buffer = true, desc = 'Toggle Goyo' })

@@ -1,12 +1,12 @@
 -- vim
 
-vim.opt.shiftwidth = 2
-vim.opt.tabstop = 2
-vim.opt.softtabstop = 2
-vim.opt.autoindent = true
-vim.opt.smartindent = true
+vim.opt_local.shiftwidth = 2
+vim.opt_local.tabstop = 2
+vim.opt_local.softtabstop = 2
+vim.opt_local.autoindent = true
+vim.opt_local.smartindent = true
 
-vim.opt.foldmethod = 'marker'
-vim.opt.foldmarker = '{{{,}}}'
-vim.opt.foldlevelstart = 0
-vim.opt.foldlevel = 0
+vim.opt_local.foldmethod = 'marker'
+vim.opt_local.foldmarker = '{{{,}}}'
+vim.opt_local.foldlevelstart = 0
+vim.opt_local.foldlevel = 0

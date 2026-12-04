@@ -1,6 +1,5 @@
 -- git commit
 
 -- basic settings
-vim.opt.textwidth = 68
--- local spell = require 'core.spell'
--- spell()
+vim.opt_local.textwidth = 68
+vim.opt_local.spell = true

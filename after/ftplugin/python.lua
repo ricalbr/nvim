@@ -10,24 +10,32 @@ vim.opt_local.textwidth = 120
 vim.opt_local.foldlevel = 99
 vim.opt_local.foldlevelstart = 99
 
--- terminal buffer
-local python_term_buf = nil
+-- terminal buffer (buffer-local storage)
+local function get_term_buf()
+    return vim.b.python_term_buf
+end
+
+local function set_term_buf(buf)
+    vim.b.python_term_buf = buf
+end
 
 local function run_python()
     vim.cmd("update")
     local file = vim.fn.expand("%:p")
 
-    -- invalidate terminal if wiped
-    if python_term_buf and not vim.api.nvim_buf_is_valid(python_term_buf) then
-        python_term_buf = nil
-    end
-
+    local term_buf = get_term_buf()
     local term_win = nil
 
+    -- invalidate terminal if wiped
+    if term_buf and not vim.api.nvim_buf_is_valid(term_buf) then
+        term_buf = nil
+        set_term_buf(nil)
+    end
+
     -- find existing terminal window
-    if python_term_buf then
+    if term_buf then
         for _, win in ipairs(vim.api.nvim_list_wins()) do
-            if vim.api.nvim_win_get_buf(win) == python_term_buf then
+            if vim.api.nvim_win_get_buf(win) == term_buf then
                 term_win = win
                 break
             end
@@ -38,9 +46,10 @@ local function run_python()
     if not term_win then
         vim.cmd("botright split")
         vim.cmd("terminal")
-        python_term_buf = vim.api.nvim_get_current_buf()
+        term_buf = vim.api.nvim_get_current_buf()
         term_win = vim.api.nvim_get_current_win()
-        vim.bo.bufhidden = "wipe"
+        vim.bo[term_buf].bufhidden = "wipe"
+        set_term_buf(term_buf)
     else
         vim.api.nvim_set_current_win(term_win)
     end
@@ -65,21 +74,32 @@ end
 
 -- close terminal window
 local function close_python_terminal()
-    if not python_term_buf then return end
+    local term_buf = get_term_buf()
+    if not term_buf then return end
     for _, win in ipairs(vim.api.nvim_list_wins()) do
-        if vim.api.nvim_win_get_buf(win) == python_term_buf then
+        if vim.api.nvim_win_get_buf(win) == term_buf then
             vim.api.nvim_win_close(win, true)
             return
         end
     end
 end
 
+-- cleanup on buffer wipe
+vim.api.nvim_create_autocmd('BufWipeout', {
+    buffer = 0,
+    once = true,
+    callback = function()
+        vim.b.python_term_buf = nil
+    end,
+})
+
 -- keymaps
-vim.keymap.set("n", "<F7>", run_python, { buffer = true, silent = true })
+local opts = { buffer = true, silent = true }
+vim.keymap.set("n", "<F7>", run_python, opts)
 vim.keymap.set("i", "<F7>", function()
     vim.cmd("stopinsert")
     run_python()
-end, { buffer = true, silent = true })
+end, opts)
 
 -- close terminal in normal or terminal mode
-vim.keymap.set({ "n", "t" }, "<leader>tc", close_python_terminal, { buffer = true, silent = true })
+vim.keymap.set({ "n", "t" }, "<Leader>tc", close_python_terminal, opts)
