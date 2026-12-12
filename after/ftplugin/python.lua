@@ -50,15 +50,19 @@ local function run_python()
         term_win = vim.api.nvim_get_current_win()
         vim.bo[term_buf].bufhidden = "wipe"
         set_term_buf(term_buf)
+        -- store terminal job id for chansend
+        vim.b.terminal_job_id = vim.bo[term_buf].channel
     else
         vim.api.nvim_set_current_win(term_win)
     end
 
     -- send command
-    vim.fn.chansend(
-        vim.b.terminal_job_id,
-        "python3 " .. vim.fn.shellescape(file) .. "\n"
-    )
+    local job_id = vim.b.terminal_job_id
+    if job_id then
+        vim.fn.chansend(job_id, "python3 " .. vim.fn.shellescape(file) .. "\n")
+    else
+        vim.notify("Python terminal not ready", vim.log.levels.WARN)
+    end
 
     -- scroll to bottom after output
     vim.defer_fn(function()

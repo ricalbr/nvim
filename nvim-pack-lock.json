@@ -41,6 +41,10 @@
     "oil.nvim": {
       "rev": "0fcc83805ad11cf714a949c98c605ed717e0b83e",
       "src": "https://github.com/stevearc/oil.nvim"
+    },
+    "vimtex": {
+      "rev": "2448688ea2b1cb734a2cb2e9e2d9e4dfc8df603c",
+      "src": "https://github.com/lervag/vimtex"
     }
   }
 }
