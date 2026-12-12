@@ -76,6 +76,19 @@ vim.api.nvim_create_autocmd('UIEnter', {
             vim.keymap.del('x', 'ys')
             vim.keymap.set('x', 'Sa', [[:<C-u>lua MiniSurround.add('visual')<CR>]], { silent = true, desc = 'Add surrounding' })
 
+            -- mini.snippets (comfortable Tab expand, Ctrl-j/k jump)
+            require('mini.snippets').setup({
+                snippets = {
+                    require('mini.snippets').gen_loader.from_lang(),
+                },
+                mappings = {
+                    expand = '<Tab>',
+                    jump_next = '<C-j>',
+                    jump_prev = '<C-k>',
+                    stop = '<C-c>',
+                },
+            })
+
             -- mini.statusline (defer further)
             vim.defer_fn(function()
                 require('mini.statusline').setup {
@@ -196,8 +209,9 @@ vim.api.nvim_create_autocmd('UIEnter', {
                         ['<C-space>'] = { 'show', 'show_documentation', 'hide_documentation' },
                         ['<C-e>'] = { 'hide', 'fallback' },
                         ['<CR>'] = { 'accept', 'fallback' },
-                        ['<Tab>'] = { 'select_next', 'snippet_forward', 'fallback' },
-                        ['<S-Tab>'] = { 'select_prev', 'snippet_backward', 'fallback' },
+                        -- Tab handled by mini.snippets for expansion; completion menu only
+                        ['<Tab>'] = { 'select_next', 'fallback' },
+                        ['<S-Tab>'] = { 'select_prev', 'fallback' },
                         ['<C-p>'] = { 'select_prev', 'fallback' },
                         ['<C-n>'] = { 'select_next', 'fallback' },
                         ['<C-b>'] = { 'scroll_documentation_up', 'fallback' },
@@ -219,6 +233,7 @@ vim.api.nvim_create_autocmd('UIEnter', {
                     signature = { enabled = true, window = { border = 'rounded' } },
                     sources = {
                         default = { 'lsp', 'path', 'snippets', 'buffer' },
+                        -- Use native vim.snippet (populated by mini.snippets)
                         per_filetype = { markdown = { 'lsp', 'path', 'snippets', 'buffer' }, python = { 'lsp', 'path', 'snippets', 'buffer' } },
                     },
                     fuzzy = { implementation = "prefer_rust" },

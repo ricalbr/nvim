@@ -106,3 +106,6 @@ local function pack_clean()
 end
 
 keymap("n", "<Leader>pc", pack_clean, { desc = 'Remove unused plugins' })
+
+-- Cheatsheet
+keymap('n', '<Leader>ch', function() require('cheatsheet').open() end, { desc = 'Open keymaps cheatsheet' })
