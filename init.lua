@@ -30,7 +30,7 @@ vim.pack.add({
     { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
     { src = 'https://github.com/neovim/nvim-lspconfig' },
     { src = 'https://github.com/mason-org/mason.nvim' },
-    { src = "https://github.com/Saghen/blink.cmp", version = "v1.6.0" },
+    { src = "https://github.com/Saghen/blink.cmp",                version = "v1.6.0" },
     { src = 'https://github.com/rafamadriz/friendly-snippets' },
     { src = 'https://github.com/junegunn/goyo.vim' },
     { src = 'https://github.com/catppuccin/nvim' },
@@ -74,7 +74,8 @@ vim.api.nvim_create_autocmd('UIEnter', {
                 search_method = 'cover_or_next',
             }
             vim.keymap.del('x', 'ys')
-            vim.keymap.set('x', 'Sa', [[:<C-u>lua MiniSurround.add('visual')<CR>]], { silent = true, desc = 'Add surrounding' })
+            vim.keymap.set('x', 'Sa', [[:<C-u>lua MiniSurround.add('visual')<CR>]],
+                { silent = true, desc = 'Add surrounding' })
 
             -- mini.snippets (comfortable Tab expand, Ctrl-j/k jump)
             require('mini.snippets').setup({
@@ -133,7 +134,7 @@ vim.api.nvim_create_autocmd('UIEnter', {
                                 return string.format(' %d:%d', vim.fn.line('.'), vim.fn.col('.'))
                             end
                             return MiniStatusline.combine_groups {
-                                { hl = mode_hl, strings = { mode:upper() } },
+                                { hl = mode_hl,  strings = { mode:upper() } },
                                 '%<', { hl = 'Normal', strings = { branch_name(), lsp() } },
                                 '%=', { hl = 'Normal', strings = { filename(), "  ", filetype, fileencoding(), lineinfo() } },
                             }
@@ -179,10 +180,14 @@ vim.api.nvim_create_autocmd('UIEnter', {
         -- LSP: enable on demand per filetype (not all at startup)
         vim.defer_fn(function()
             local function enable_lsp_for_ft(ft)
-                if ft == 'lua' then vim.lsp.enable('lua_ls')
-                elseif ft == 'python' then vim.lsp.enable('pyright')
-                elseif ft == 'c' or ft == 'cpp' then vim.lsp.enable('clangd')
-                elseif ft == 'typst' then vim.lsp.enable('tinymist')
+                if ft == 'lua' then
+                    vim.lsp.enable('lua_ls')
+                elseif ft == 'python' then
+                    vim.lsp.enable('pyright')
+                elseif ft == 'c' or ft == 'cpp' then
+                    vim.lsp.enable('clangd')
+                elseif ft == 'typst' then
+                    vim.lsp.enable('tinymist')
                 end
             end
             -- Enable for current buffer if applicable
