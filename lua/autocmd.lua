@@ -45,7 +45,7 @@ autocmd({ 'FocusGained', 'TermClose', 'TermLeave' }, {
 autocmd('TextYankPost', {
     group = augroup 'highlight_yank',
     callback = function()
-        (vim.hl or vim.highlight).on_yank()
+        vim.hl.hl_op()
     end,
 })
 
@@ -115,7 +115,7 @@ autocmd('LspAttach', {
                 group = augroup 'lsp_format',
                 buffer = args.buf,
                 callback = function()
-                    vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
+                    vim.lsp.buf.format({ bufnr = args.buf, client_id = client.id, timeout_ms = 1000 })
                 end,
             })
         end
