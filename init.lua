@@ -20,7 +20,28 @@ vim.o.termguicolors = true
 vim.o.signcolumn = 'yes'
 vim.o.pumheight = 10
 vim.o.completeopt = 'menu,popup,fuzzy,noinsert'
-vim.o.clipboard = "unnamedplus" -- defer clipboard (slower)
+vim.o.clipboard = 'unnamedplus'
+local function setup_clipboard()
+    local ok, osc52 = pcall(require, "vim.ui.clipboard.osc52")
+    if ok and type(osc52) == "table" and osc52.copy then
+        vim.g.clipboard = {
+            name = "OSC 52",
+            copy = {
+                ["+"] = osc52.copy("+"),
+                ["*"] = osc52.copy("*"),
+            },
+            -- Terminals rarely allow OSC 52 reads, so paste is left to the terminal
+            paste = {
+                ["+"] = function() return { vim.fn.getreg('"'), "v" } end,
+                ["*"] = function() return { vim.fn.getreg('"'), "v" } end,
+            },
+        }
+    else
+        vim.schedule(function() vim.o.clipboard = "unnamedplus" end)
+    end
+end
+setup_clipboard()
+
 
 -- plugins (register only, don't load yet)
 vim.pack.add({
