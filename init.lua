@@ -20,27 +20,27 @@ vim.o.termguicolors = true
 vim.o.signcolumn = 'yes'
 vim.o.pumheight = 10
 vim.o.completeopt = 'menu,popup,fuzzy,noinsert'
-vim.o.clipboard = 'unnamedplus'
-local function setup_clipboard()
-    local ok, osc52 = pcall(require, "vim.ui.clipboard.osc52")
-    if ok and type(osc52) == "table" and osc52.copy then
-        vim.g.clipboard = {
-            name = "OSC 52",
-            copy = {
-                ["+"] = osc52.copy("+"),
-                ["*"] = osc52.copy("*"),
-            },
-            -- Terminals rarely allow OSC 52 reads, so paste is left to the terminal
-            paste = {
-                ["+"] = function() return { vim.fn.getreg('"'), "v" } end,
-                ["*"] = function() return { vim.fn.getreg('"'), "v" } end,
-            },
-        }
-    else
-        vim.schedule(function() vim.o.clipboard = "unnamedplus" end)
-    end
-end
-setup_clipboard()
+vim.o.clipboard = 'unnamedplus,unnamed'
+-- local function setup_clipboard()
+--     local ok, osc52 = pcall(require, "vim.ui.clipboard.osc52")
+--     if ok and type(osc52) == "table" and osc52.copy then
+--         vim.g.clipboard = {
+--             name = "OSC 52",
+--             copy = {
+--                 ["+"] = osc52.copy("+"),
+--                 ["*"] = osc52.copy("*"),
+--             },
+--             -- Terminals rarely allow OSC 52 reads, so paste is left to the terminal
+--             paste = {
+--                 ["+"] = function() return { vim.fn.getreg('"'), "v" } end,
+--                 ["*"] = function() return { vim.fn.getreg('"'), "v" } end,
+--             },
+--         }
+--     else
+--         vim.schedule(function() vim.o.clipboard = "unnamedplus" end)
+--     end
+-- end
+-- setup_clipboard()
 
 
 -- plugins (register only, don't load yet)
@@ -55,6 +55,7 @@ vim.pack.add({
     { src = 'https://github.com/rafamadriz/friendly-snippets' },
     { src = 'https://github.com/junegunn/goyo.vim' },
     { src = 'https://github.com/catppuccin/nvim' },
+    { src = "https://github.com/CRAG666/code_runner.nvim" },
 })
 
 -- UI: colorscheme early (fast)
@@ -266,6 +267,16 @@ vim.api.nvim_create_autocmd('UIEnter', {
                 })
             end,
         })
+
+        -- code_runner
+        vim.defer_fn(function()
+            require 'code_runner'.setup({
+                filetype = {
+                    python = "python3 -u",
+                    c = "cd $dir && gcc $fileName -o /tmp/$fileNameWithoutExt && /tmp/$fileNameWithoutExt",
+                },
+            })
+        end, 250)
     end,
 })
 

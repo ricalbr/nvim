@@ -104,8 +104,16 @@ local function pack_clean()
         vim.pack.del(unused_plugins)
     end
 end
-
 keymap("n", "<Leader>pc", pack_clean, { desc = 'Remove unused plugins' })
 
--- Cheatsheet
+-- code_runner
+keymap('n', '<Leader>rr', '<Cmd>RunCode<CR>', { noremap = true, silent = false })
+keymap('n', '<Leader>rf', '<Cmd>RunFile<CR>', { noremap = true, silent = false })
+keymap('n', '<Leader>rft', '<Cmd>RunFile tab<CR>', { noremap = true, silent = false })
+keymap('n', '<Leader>rp', '<Cmd>RunProject<CR>', { noremap = true, silent = false })
+keymap('n', '<Leader>rc', '<Cmd>RunClose<CR>', { noremap = true, silent = false })
+keymap('n', '<Leader>crf', '<Cmd>CRFiletype<CR>', { noremap = true, silent = false })
+keymap('n', '<Leader>crp', '<Cmd>CRProjects<CR>', { noremap = true, silent = false })
+
+-- cheatsheet
 keymap('n', '<Leader>ch', function() require('cheatsheet').open() end, { desc = 'Open keymaps cheatsheet' })
