@@ -4,7 +4,7 @@ local opts = { noremap = true, silent = true }
 
 -- keymaps for better default experience
 keymap('i', 'jk', '<Esc><Esc>', opts)
-keymap('n', '\\', '<cmd>bd<CR>', opts)
+keymap('n', '\\', '<Cmd>bd<CR>', opts)
 
 -- map C-s to save the file, in all the modes
 keymap('n', '<C-S>', '<Cmd>silent! update | redraw<CR>', { desc = 'Save' })
@@ -27,10 +27,10 @@ keymap({ 'n', 'x' }, 'k', [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent =
 keymap({ 'n', 'x' }, 'j', [[v:count == 0 ? 'gj' : 'j']], { expr = true, silent = true })
 
 -- Copy/paste with system clipboard
-keymap('x', 'p', [["_dP]], { desc = 'Paste without overriding register' }) -- paste in visual mode without yanking selection
+keymap('x', 'p', [["_dP]], { desc = 'Paste without overriding register' })
 keymap({ 'n', 'x' }, 'gy', '"+y', { desc = 'Copy to system clipboard' })
 keymap('n', 'gp', '"+p', { desc = 'Paste from system clipboard' })
-keymap('x', 'gp', '"+P', { desc = 'Paste from system clipboard' }) -- paste in visual with `P` to not copy selected text (`:h v_P`)
+keymap('x', 'gp', '"+P', { desc = 'Paste from system clipboard' })
 
 -- Search inside visually highlighted text. Use `silent = false` for it to make effect immediately.
 keymap('x', 'g/', '<esc>/\\%V', { silent = false, desc = 'Search inside visual selection' })
@@ -72,12 +72,12 @@ keymap('n', '<Leader>gc', '<Cmd>FzfLua git_commits<CR>', { desc = 'Browse File C
 keymap('n', '<Leader>gs', '<Cmd>FzfLua git_status<CR>', { desc = 'Browse Git Status' })
 keymap('n', '<Leader>cd', '<Cmd>FzfLua lsp_definitions<CR>', { desc = 'Jump to Definition' })
 keymap('n', '<Leader>ci', '<Cmd>FzfLua lsp_implementations<CR>', { desc = 'Jump to Implementations' })
-keymap('n', '<Leader>cr', '<Cmd>FzfLua lsp_references <CR>', { desc = 'LSP References' })
+keymap('n', '<Leader>cr', '<Cmd>FzfLua lsp_references<CR>', { desc = 'LSP References' })
 keymap('n', '<Leader><Leader>', '<Cmd>FzfLua resume<CR>', { desc = 'Resume FZF search' })
 -- stylua: ignore end
 
 -- oil
-keymap('n', '<Leader>e', '<Cmd>Oil --float . <CR>', { desc = 'Open Oil on current working directory' })
+keymap('n', '<Leader>e', '<Cmd>Oil --float .<CR>', { desc = 'Open Oil on current working directory' })
 
 -- remove unused package
 local function pack_clean()
@@ -95,25 +95,25 @@ local function pack_clean()
     end
 
     if #unused_plugins == 0 then
-        print("No unused plugins.")
+        print('No unused plugins.')
         return
     end
 
-    local choice = vim.fn.confirm("Remove unused plugins?", "&Yes\n&No", 2)
+    local choice = vim.fn.confirm('Remove unused plugins?', '&Yes\n&No', 2)
     if choice == 1 then
         vim.pack.del(unused_plugins)
     end
 end
-keymap("n", "<Leader>pc", pack_clean, { desc = 'Remove unused plugins' })
+keymap('n', '<Leader>pc', pack_clean, { desc = 'Remove unused plugins' })
 
 -- code_runner
-keymap('n', '<Leader>rr', '<Cmd>RunCode<CR>', { noremap = true, silent = false })
-keymap('n', '<Leader>rf', '<Cmd>RunFile<CR>', { noremap = true, silent = false })
-keymap('n', '<Leader>rft', '<Cmd>RunFile tab<CR>', { noremap = true, silent = false })
-keymap('n', '<Leader>rp', '<Cmd>RunProject<CR>', { noremap = true, silent = false })
-keymap('n', '<Leader>rc', '<Cmd>RunClose<CR>', { noremap = true, silent = false })
-keymap('n', '<Leader>crf', '<Cmd>CRFiletype<CR>', { noremap = true, silent = false })
-keymap('n', '<Leader>crp', '<Cmd>CRProjects<CR>', { noremap = true, silent = false })
+keymap('n', '<leader>rr', '<Cmd>w | RunCode<CR>', { desc = 'Save and run code' })
+keymap('n', '<leader>rf', '<Cmd>w | RunFile<CR>', { desc = 'Save and run current file' })
+keymap('n', '<leader>rtf', '<Cmd>w | RunFile tab<CR>', { desc = 'Save and run current file on new tab' })
+keymap('n', '<leader>rp', '<Cmd>w | RunProject<CR>', { desc = 'Save and run project' })
+keymap('n', '<leader>rc', '<Cmd>RunClose<CR>', { desc = 'Close code runner window' })
+keymap('n', '<leader>crf', '<Cmd>CRFiletype<CR>', { desc = 'Open CodeRunner filetype config' })
+keymap('n', '<leader>crp', '<Cmd>CRProjects<CR>', { desc = 'Open CodeRunner project config' })
 
 -- cheatsheet
 keymap('n', '<Leader>ch', function() require('cheatsheet').open() end, { desc = 'Open keymaps cheatsheet' })
