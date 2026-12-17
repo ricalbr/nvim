@@ -31,6 +31,10 @@ if vim.fn.executable('wl-copy') == 1 and vim.fn.executable('wl-paste') == 1 then
     }
 end
 
+-- Python provider: set early, before any require() that might trigger it
+vim.g.python3_host_prog = '/usr/bin/python3'
+vim.g.loaded_python3_provider = nil
+
 -- plugins (register only, don't load yet)
 vim.pack.add({
     { src = 'https://github.com/stevearc/oil.nvim' },
