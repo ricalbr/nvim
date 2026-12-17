@@ -20,7 +20,16 @@ vim.o.termguicolors = true
 vim.o.signcolumn = 'yes'
 vim.o.pumheight = 10
 vim.o.completeopt = 'menu,popup,fuzzy,noinsert'
-vim.o.clipboard = 'unnamedplus,unnamed'
+vim.o.clipboard = 'unnamedplus'
+-- Ensure Wayland clipboard provider (wl-copy/wl-paste) is used
+if vim.fn.executable('wl-copy') == 1 and vim.fn.executable('wl-paste') == 1 then
+    vim.g.clipboard = {
+        name = 'wl-clipboard',
+        copy = { ['+'] = 'wl-copy', ['*'] = 'wl-copy' },
+        paste = { ['+'] = 'wl-paste --no-newline', ['*'] = 'wl-paste --no-newline' },
+        cache_enabled = 1,
+    }
+end
 
 -- plugins (register only, don't load yet)
 vim.pack.add({
