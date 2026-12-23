@@ -75,7 +75,7 @@ local sections = {
     },
     { 'Text objects',
         { 'xo',  'a / i + ( " f a t', 'Bracket, quote, call, argument, tag' },
-        { 'xo',  'aN / iN',         'Next text object' },
+        { 'xo',  'aa / ii',         'Next text object' },
         { 'xo',  'al / il',         'Last text object' },
         { 'xo',  'ai / ii',         'Indent scope' },
     },

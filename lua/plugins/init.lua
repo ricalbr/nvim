@@ -10,32 +10,24 @@ vim.pack.add({
     { src = 'https://github.com/saghen/blink.cmp' },
     { src = 'https://github.com/rafamadriz/friendly-snippets' },
     { src = 'https://github.com/CRAG666/code_runner.nvim' },
+    {src = 'https://github.com/folke/todo-comments.nvim'}
 })
 
 -- mini.nvim (load only used modules)
 -- `an`/`in` are left to the built-in incremental selection
-require('mini.ai').setup { mappings = { around_next = 'aN', inside_next = 'iN' } }
+require('mini.ai').setup { mappings = { around_next = 'aa', inside_next = 'ii' } }
 require('mini.align').setup()
 require('mini.jump').setup()
 require('mini.pairs').setup()
 require('mini.trailspace').setup()
 require('mini.icons').setup()
+require('mini.surround').setup()
 require('mini.indentscope').setup {
     symbol = '│', draw = { delay = 30, animation = function() return 0 end }, }
 require('mini.diff').setup {
     view = { style = 'sign', signs = { add = '▌', change = '▌', delete = '▸' } },
     mappings = { apply = 'ha', reset = 'hr' },
 }
-require('mini.surround').setup {
-    mappings = {
-        add = 'ys', delete = 'ds', find = '', find_left = '',
-        highlight = '', replace = 'cs', update_n_lines = '',
-        suffix_last = '', suffix_next = '',
-    },
-    search_method = 'cover_or_next',
-}
-vim.keymap.del('x', 'ys') -- visual mode uses `Sa`, see keymaps.lua
-
 -- mini.snippets (comfortable Tab expand, Ctrl-j/k jump)
 require('mini.snippets').setup {
     snippets = { require('mini.snippets').gen_loader.from_lang() },
@@ -48,6 +40,7 @@ vim.keymap.set('i', '<Tab>', function()
     return found and '<Cmd>lua MiniSnippets.expand()<CR>' or '<Tab>'
 end, { expr = true, desc = 'Expand the typed snippet, or indent' })
 
+require('todo-comments').setup()
 require 'plugins.oil'
 
 -- code_runner
@@ -60,6 +53,7 @@ require 'code_runner'.setup({
 
 -- LSP: mason first, it adds the servers to $PATH
 require('mason').setup()
+
 -- blink.cmp does not support `applyKind`: without this, pyright items have no documentation
 vim.lsp.config('*', {
     capabilities = { textDocument = { completion = { completionList = { applyKindSupport = false } } } },
