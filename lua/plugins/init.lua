@@ -42,58 +42,6 @@ require('mini.snippets').setup {
     mappings = { expand = '<Tab>', jump_next = '<C-j>', jump_prev = '<C-k>', stop = '<C-c>' },
 }
 
--- mini.statusline
-require('mini.statusline').setup {
-    content = {
-        active = function()
-            local mode, mode_hl = MiniStatusline.section_mode { trunc_width = 120 }
-            local function branch_name()
-                if not vim.b._cached_branch then
-                    local out = vim.fn.system({ 'git', 'branch', '--show-current' })
-                    local branch = vim.v.shell_error == 0 and vim.trim(out) or ''
-                    vim.b._cached_branch = (branch ~= '' and '  ' .. branch) or ''
-                end
-                return vim.b._cached_branch
-            end
-            local function lsp()
-                local count = {}
-                local levels = {
-                    errors = vim.diagnostic.severity.ERROR,
-                    warnings = vim.diagnostic.severity.WARN,
-                    info = vim.diagnostic.severity.INFO,
-                    hints = vim.diagnostic.severity.HINT,
-                }
-                for k, level in pairs(levels) do
-                    count[k] = #vim.diagnostic.get(0, { severity = level })
-                end
-                local parts = {}
-                if count.errors > 0 then table.insert(parts, ' ' .. count.errors) end
-                if count.warnings > 0 then table.insert(parts, ' ' .. count.warnings) end
-                if count.hints > 0 then table.insert(parts, ' ' .. count.hints) end
-                if count.info > 0 then table.insert(parts, ' ' .. count.info) end
-                return table.concat(parts, ' ')
-            end
-            local function fileencoding()
-                return string.format(' %s ', vim.bo.fileencoding):lower()
-            end
-            local function filename()
-                local name = vim.fn.expand('%:t')
-                return name == '' and '[No Name]' or name
-            end
-            local filetype = MiniStatusline.section_fileinfo({ trunc_width = 120 })
-            local function lineinfo()
-                if vim.bo.filetype == 'alpha' then return '' end
-                return string.format(' %d:%d', vim.fn.line('.'), vim.fn.col('.'))
-            end
-            return MiniStatusline.combine_groups {
-                { hl = mode_hl,  strings = { mode:upper() } },
-                '%<', { hl = 'Normal', strings = { branch_name(), lsp() } },
-                '%=', { hl = 'Normal', strings = { filename(), "  ", filetype, fileencoding(), lineinfo() } },
-            }
-        end,
-    },
-}
-
 require 'plugins.oil'
 
 -- code_runner
@@ -117,7 +65,7 @@ vim.diagnostic.config {
     severity_sort = true,
     signs = {
         text = { '●', '●', '●', '●' }, -- error, warning, info, hint: told apart by color
-        priority = 200,                -- above mini.diff (199), they share one column
+        priority = 200, -- above mini.diff (199), they share one column
     },
 }
 

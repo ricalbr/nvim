@@ -53,6 +53,7 @@ vim.api.nvim_set_hl(0, 'Normal', { bg = 'none' })
 require 'keymaps'
 require 'autocmd'
 require 'find'
+require 'statusline'
 
 -- plugins are loaded right after the first screen is drawn
 vim.api.nvim_create_autocmd('UIEnter', {
