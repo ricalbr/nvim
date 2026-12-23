@@ -10,11 +10,17 @@ keymap('i', 'kj', '<Esc><Esc>', opts)
 keymap('n', '\\', '<Cmd>bd<CR>', { desc = 'Delete buffer' })
 keymap('n', '<C-S>', '<Cmd>silent! update | redraw<CR>', { desc = 'Save' })
 keymap({ 'i', 'x' }, '<C-S>', '<Esc><Cmd>silent! update | redraw<CR>', { desc = 'Save and go to Normal mode' })
-keymap('n', '<Leader>ss', '<Cmd>set spell!<CR>', { desc = 'Toggle spell checking' })
 keymap('n', '<Leader>ch', function() require('cheatsheet').open() end, { desc = 'Open keymaps cheatsheet' })
 for _, key in ipairs { '<Down>', '<Up>', '<Left>', '<Right>' } do
     keymap({ 'n', 'i' }, key, '<Nop>', opts)
 end
+
+-- spelling
+keymap('n', '<Leader>ss', '<Cmd>set spell!<CR>', { desc = 'Toggle spell checking' })
+keymap('n', '<Leader>sc', '1z=', { desc = 'Correct word with the first suggestion' })
+keymap('n', '<Leader>sr', '<Cmd>spellrepall<CR>', { desc = 'Repeat the last correction in the whole buffer' })
+-- `normal!` inside `pcall`: without mistakes nothing changes, and typing goes on in Insert mode
+keymap('i', '<C-l>', [[<C-g>u<Esc><Cmd>lua pcall(vim.cmd, 'normal! [s1z=')<CR>`]a<C-g>u]], { silent = true, desc = 'Correct the last mistake' })
 
 -- editing
 keymap('n', 'J', 'mzJ`z', { desc = 'Join lines keeping the cursor position' })

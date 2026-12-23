@@ -10,9 +10,6 @@ vim.opt_local.makeprg = "typst compile"
 -- keymaps
 local opts = { noremap = true, silent = true, buffer = true }
 
--- spell fix in insert mode (stays in insert mode)
-vim.keymap.set('i', '<C-l>', '<c-g>u<Esc>[s1z=`]a<c-g>u', opts)
-
 -- compile document
 vim.keymap.set('i', '<F7>', '<Esc><cmd>w <bar> make % <CR>', opts)
 vim.keymap.set('n', '<F7>', '<cmd>w <bar> make % <CR>', opts)
