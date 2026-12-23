@@ -42,13 +42,12 @@ vim.schedule(function()
     vim.o.clipboard = 'unnamedplus'
 end)
 
--- Python provider: set early, before any require() that might trigger it
+-- colorscheme
+vim.cmd.colorscheme('spring')
+
+-- python provider: set early, before any require() that might trigger it
 vim.g.python3_host_prog = '/home/ricalbr/.pyenv/shims/python'
 vim.g.loaded_python3_provider = nil
-
--- UI: colorscheme early (fast)
-vim.cmd.colorscheme('spring')
-vim.api.nvim_set_hl(0, 'Normal', { bg = 'none' })
 
 require 'keymaps'
 require 'autocmd'
