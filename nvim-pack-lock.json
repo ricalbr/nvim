@@ -24,6 +24,10 @@
       "rev": "0ba9b9911720938f22d7c0bbdd6fd116888f6ddd",
       "src": "https://github.com/echasnovski/mini.nvim"
     },
+    "monoglow.nvim": {
+      "rev": "a249b1f55bfe9171e2f8aff7acf140f78ca4b2bb",
+      "src": "https://github.com/wnkz/monoglow.nvim"
+    },
     "nvim-lspconfig": {
       "rev": "69e09c3172550c5c345ebdde6e57e9967733c0d9",
       "src": "https://github.com/neovim/nvim-lspconfig"
