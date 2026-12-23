@@ -1,0 +1,44 @@
+*minus.txt*  Minimalist, transparent colorscheme for Neovim >= 0.10
+
+USAGE                                                                  *minus*
+>lua
+    vim.cmd.colorscheme('minus')
+<
+It needs a dark terminal with true colors ('termguicolors'). The background is
+always the one of the terminal.
+
+The cursor has the color of the theme only if 'guicursor' names its group: >lua
+    vim.opt.guicursor:append('n-v-c-sm-i-ci-ve-r-cr-o:Cursor')
+<
+
+OPTIONS                                                        *minus-options*
+
+All the integrations are enabled, set one to `false` to disable it: >lua
+
+    vim.g.minus = { telescope = false, nvim_tree = false }
+    vim.cmd.colorscheme('minus')
+<
+    treesitter        lsp             blink           mini
+    mini_trailspace   gitsigns        telescope       nvim_tree
+    lualine
+
+                                                                 *minus.setup()*
+The same with a function, which replaces |g:minus| and reloads the colorscheme.
+The module exists only after the colorscheme has been loaded once: >lua
+
+    vim.cmd.colorscheme('minus')
+    require('minus').setup({ telescope = false })
+<
+                                                                       *g:minus*
+Setting `vim.g.minus` before `:colorscheme` is faster, it loads only once.
+
+LUALINE                                                        *minus-lualine*
+>lua
+    require('lualine').setup({ options = { theme = require('minus').lualine } })
+<
+CACHE                                            *minus-cache* *:MinusCompile*
+
+The highlights are compiled to `stdpath("cache")/minus.luac`. The cache is
+rebuilt when the options or `colors/minus.lua` change, or by |:MinusCompile|.
+
+ vim:tw=78:ts=8:ft=help:norl:
