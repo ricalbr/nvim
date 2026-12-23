@@ -77,10 +77,27 @@ autocmd({ 'BufWinEnter' }, {
 -- enable spell checking for certain file types
 autocmd('FileType', {
     group = augroup 'wrap_spell',
-    pattern = { 'text', 'plaintex', 'typst', 'gitcommit', 'markdown' },
-    callback = function()
+    pattern = { 'text', 'tex', 'plaintex', 'typst', 'gitcommit', 'markdown' },
+    callback = function(event)
         vim.opt_local.wrap = true
-        vim.opt_local.spell = true
+        -- loading the dictionaries is slow: do it after the text is drawn
+        local win = vim.api.nvim_get_current_win()
+        vim.schedule(function()
+            if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == event.buf then
+                vim.wo[win][0].spell = true
+            end
+        end)
+    end,
+})
+
+-- narrow indentation
+autocmd('FileType', {
+    group = augroup 'marker_folds',
+    pattern = { 'conf', 'vim', 'zsh' },
+    callback = function()
+        vim.opt_local.shiftwidth = 2
+        vim.opt_local.tabstop = 2
+        vim.opt_local.softtabstop = 2
     end,
 })
 
