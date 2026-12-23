@@ -1,8 +1,11 @@
 -- minus: minimalist, transparent colorscheme, see doc/minus.txt
 
+-- in code, glow is for strings, yellow for punctuation and (bold) constants: the rest is told apart by weight and slant:
+-- bold for what acts, bold italic for what is defined, italic for what is given, regular for the data
 local p = {
-    bright = '#ffffff', fg = '#b8b8b8', dim = '#808080', faint = '#666666',
-    yellow = '#ffd84d', teal = '#66b2b2',
+    -- greys and glow of monoglow.nvim
+    bright = '#ffffff', fg = '#dddddd', dim = '#cccccc', faint = '#aaaaaa', comment = '#585858',
+    glow = '#1bfd9c', yellow = '#ffd84d',
     red = '#f0413c', -- errors and git deletions
     add = '#3fbf7f', trail = '#a8525a', -- git additions and trailing spaces
 }
@@ -30,7 +33,7 @@ package.loaded.minus = {
             }
         end
         return {
-            normal = mode(p.fg), insert = mode(p.teal), visual = mode(p.yellow),
+            normal = mode(p.fg), insert = mode(p.glow), visual = mode(p.yellow),
             replace = mode(p.bright), command = mode(p.dim), inactive = mode(p.faint),
         }
     end or nil,
@@ -62,6 +65,7 @@ local groups = {
     SpecialKey = { fg = p.faint },
     Conceal = { fg = p.dim },
     LineNr = { fg = p.faint },
+    Cursor = { fg = '#000000', bg = p.glow }, -- used only if 'guicursor' names it
     CursorLineNr = { fg = p.yellow, bold = true },
     CursorLine = {},
     CursorColumn = { bold = true },
@@ -75,20 +79,20 @@ local groups = {
     TabLineFill = {},
     TabLineSel = { fg = p.fg, bold = true, reverse = true },
     Visual = { fg = p.dim, reverse = true },
-    Search = { fg = p.teal, reverse = true },
+    Search = { fg = p.glow, reverse = true },
     CurSearch = { fg = p.yellow, bold = true, reverse = true },
     IncSearch = { link = 'CurSearch' },
     Substitute = { link = 'CurSearch' },
-    MatchParen = { fg = p.yellow, bold = true },
+    MatchParen = { fg = p.yellow, bold = true, reverse = true }, -- the brackets are yellow too
     QuickFixLine = { fg = p.yellow, bold = true },
-    Directory = { fg = p.teal, bold = true },
+    Directory = { fg = p.glow, bold = true },
     Title = { fg = p.bright, bold = true },
     ErrorMsg = { fg = p.red, bold = true },
     WarningMsg = { fg = p.yellow },
     ModeMsg = { fg = p.fg, bold = true },
-    MoreMsg = { fg = p.teal },
-    OkMsg = { fg = p.teal },
-    Question = { fg = p.teal },
+    MoreMsg = { fg = p.glow },
+    OkMsg = { fg = p.glow },
+    Question = { fg = p.glow },
 
     -- menus: `reverse` keeps the selection and the scrollbar visible without a background
     Pmenu = { fg = p.fg },
@@ -102,21 +106,21 @@ local groups = {
     PmenuThumb = { fg = p.faint, reverse = true },
 
     -- syntax
-    Comment = { fg = p.dim, italic = true },
-    Statement = { fg = p.bright, bold = true },
+    Comment = { fg = p.comment, italic = true },
+    Statement = { fg = p.dim, bold = true },
     Function = { fg = p.bright, bold = true, italic = true },
-    Type = { fg = p.bright, italic = true },
+    Type = { fg = p.fg, bold = true, italic = true },
     Identifier = { fg = p.fg },
-    Constant = { fg = p.yellow },
-    String = { fg = p.teal },
+    Constant = { fg = p.yellow, bold = true },
+    String = { fg = p.glow },
     PreProc = { fg = p.dim, bold = true },
     Special = { fg = p.fg, italic = true },
-    SpecialChar = { fg = p.teal, bold = true },
-    Operator = { fg = p.dim },
-    Delimiter = { fg = p.dim },
+    SpecialChar = { fg = p.glow, bold = true },
+    Operator = { fg = p.fg, bold = true },
+    Delimiter = { fg = p.yellow },
     Todo = { fg = p.yellow, bold = true, reverse = true },
     Error = { fg = p.red, bold = true },
-    Underlined = { fg = p.teal, underline = true },
+    Underlined = { fg = p.glow, underline = true },
     NvimInternalError = { link = 'Error' },
 
     -- spelling
@@ -128,7 +132,7 @@ local groups = {
     -- diagnostics: only the errors are underlined
     DiagnosticError = { fg = p.red, bold = true },
     DiagnosticWarn = { fg = p.yellow },
-    DiagnosticInfo = { fg = p.teal },
+    DiagnosticInfo = { fg = p.glow },
     DiagnosticHint = { fg = p.dim },
     DiagnosticOk = { fg = p.fg },
     DiagnosticUnderlineError = { sp = p.red, undercurl = true },
@@ -153,31 +157,30 @@ local integrations = {
     treesitter = {
         ['@variable'] = { fg = p.fg },
         ['@variable.builtin'] = { fg = p.dim, italic = true },
-        ['@variable.parameter'] = { fg = p.fg },
-        ['@function.call'] = { fg = p.fg, bold = true },
-        ['@function.method.call'] = { fg = p.fg, bold = true },
-        ['@function.builtin'] = { fg = p.fg, bold = true, italic = true },
-        ['@variable.member'] = { fg = p.bright },
-        ['@property'] = { fg = p.bright },
-        ['@constructor'] = { fg = p.bright, bold = true, italic = true },
-        ['@constructor.lua'] = { fg = p.dim }, -- the braces of a table
-        ['@type.builtin'] = { link = 'Type' },
+        ['@variable.parameter'] = { fg = p.fg, italic = true },
+        ['@function.call'] = { fg = p.bright, bold = true },
+        ['@function.method.call'] = { fg = p.bright, bold = true },
+        ['@function.builtin'] = { fg = p.bright, italic = true, nocombine = true }, -- not the bold of the calls
+        ['@constructor'] = { link = 'Type' },
+        ['@constructor.lua'] = { fg = p.yellow }, -- the braces of a table
+        ['@type.builtin'] = { fg = p.dim, bold = true, italic = true },
         ['@attribute'] = { link = '@function.builtin' },
         ['@attribute.builtin'] = { link = '@function.builtin' },
-        ['@string.documentation'] = { link = 'Comment' },
-        ['@constant.builtin'] = { fg = p.yellow, italic = true },
+        ['@string.documentation'] = { fg = p.faint, italic = true },
+        ['@constant.builtin'] = { fg = p.yellow, bold = true, italic = true },
         ['@module'] = { fg = p.fg },
-        ['@punctuation.special'] = { fg = p.dim, bold = true },
+        ['@punctuation.special'] = { fg = p.yellow, bold = true },
         ['@tag'] = { fg = p.bright, bold = true },
         ['@tag.attribute'] = { fg = p.fg, italic = true },
-        ['@tag.delimiter'] = { fg = p.dim },
+        ['@tag.delimiter'] = { fg = p.yellow },
         ['@markup'] = { fg = p.fg },
+        ['@markup.strong'] = { fg = p.bright, bold = true },
         ['@markup.heading.1'] = { fg = p.bright, bold = true, reverse = true },
         ['@markup.heading.3'] = { fg = p.fg, bold = true, italic = true },
         ['@markup.heading.1.delimiter.vimdoc'] = { fg = p.faint },
         ['@markup.heading.2.delimiter.vimdoc'] = { fg = p.faint },
         ['@markup.quote'] = { fg = p.dim, italic = true },
-        ['@markup.raw'] = { fg = p.teal },
+        ['@markup.raw'] = { fg = p.glow },
         ['@markup.list'] = { fg = p.yellow, bold = true },
     },
     lsp = {
@@ -206,7 +209,7 @@ local integrations = {
         MiniIndentscopeSymbol = { fg = p.faint },
         MiniJump = { fg = p.yellow, reverse = true },
         MiniStatuslineModeNormal = { fg = p.fg, bold = true, reverse = true },
-        MiniStatuslineModeInsert = { fg = p.teal, bold = true, reverse = true },
+        MiniStatuslineModeInsert = { fg = p.glow, bold = true, reverse = true },
         MiniStatuslineModeVisual = { fg = p.yellow, bold = true, reverse = true },
         MiniStatuslineModeReplace = { fg = p.bright, bold = true, reverse = true },
         MiniStatuslineModeCommand = { fg = p.dim, bold = true, reverse = true },
@@ -229,9 +232,9 @@ local integrations = {
         TelescopePromptPrefix = { fg = p.yellow, bold = true },
     },
     nvim_tree = {
-        NvimTreeFolderIcon = { fg = p.teal },
+        NvimTreeFolderIcon = { fg = p.glow },
         NvimTreeIndentMarker = { fg = p.faint },
-        NvimTreeOpenedFolderName = { fg = p.teal, bold = true, italic = true },
+        NvimTreeOpenedFolderName = { fg = p.glow, bold = true, italic = true },
         NvimTreeWindowPicker = { fg = p.yellow, bold = true, reverse = true },
         NvimTreeGitNewIcon = { link = 'Added' },
         NvimTreeGitDirtyIcon = { link = 'Changed' },
