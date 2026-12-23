@@ -10,9 +10,7 @@ vim.g.maplocalleader = ' '
 -- general options
 vim.o.undofile = true
 vim.o.mouse = 'a'
-vim.o.winborder = 'rounded'
 vim.o.cursorline = true
-vim.opt.guicursor:append('n-v-c-sm-i-ci-ve-r-cr-o:Cursor') -- color from the colorscheme
 vim.o.ignorecase = true
 vim.o.shiftwidth = 4
 vim.o.tabstop = 4
@@ -20,6 +18,8 @@ vim.o.smartindent = true
 vim.o.number = true
 vim.o.relativenumber = true
 vim.o.termguicolors = true
+vim.opt.guicursor:append('n-v-c-sm-i-ci-ve-r-cr-o:Cursor') -- color from the colorscheme
+vim.o.winborder = 'rounded'
 vim.o.signcolumn = 'yes'
 vim.o.inccommand = 'split'
 vim.o.pumheight = 10
