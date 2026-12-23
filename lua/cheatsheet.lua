@@ -80,7 +80,7 @@ local sections = {
         { 'i',   '<Tab> / <S-Tab>', 'Next / prev item (also <C-n> / <C-p>)' },
         { 'i',   '<CR> / <C-e>',    'Accept / dismiss' },
         { 'i',   '<C-f> / <C-b>',   'Scroll documentation' },
-        { 'i',   '<Tab>',           'Expand snippet (menu closed)' },
+        { 'i',   '<Tab>',           'Expand the typed snippet, or indent (menu closed)' },
         { 'i',   '<C-j> / <C-k>',   'Next / prev snippet placeholder' },
         { 'i',   '<C-c>',           'Stop snippet' },
     },

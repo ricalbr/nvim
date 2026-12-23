@@ -39,8 +39,14 @@ vim.keymap.del('x', 'ys') -- visual mode uses `Sa`, see keymaps.lua
 -- mini.snippets (comfortable Tab expand, Ctrl-j/k jump)
 require('mini.snippets').setup {
     snippets = { require('mini.snippets').gen_loader.from_lang() },
-    mappings = { expand = '<Tab>', jump_next = '<C-j>', jump_prev = '<C-k>', stop = '<C-c>' },
+    mappings = { expand = '', jump_next = '<C-j>', jump_prev = '<C-k>', stop = '<C-c>' },
+    -- match only right after a word: by default, blank text matches all the snippets
+    expand = { match = function(s) return MiniSnippets.default_match(s, { pattern_fuzzy = '%S*[%w_]' }) end },
 }
+vim.keymap.set('i', '<Tab>', function()
+    local found = #MiniSnippets.expand { insert = false } > 0
+    return found and '<Cmd>lua MiniSnippets.expand()<CR>' or '<Tab>'
+end, { expr = true, desc = 'Expand the typed snippet, or indent' })
 
 require 'plugins.oil'
 
