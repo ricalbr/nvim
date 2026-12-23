@@ -17,6 +17,19 @@ vim.api.nvim_create_autocmd('CmdlineChanged', {
     end,
 })
 
+-- <CR> opens the selected match, the first one by default
+vim.api.nvim_create_autocmd('CmdlineLeavePre', {
+    pattern = ':',
+    callback = function()
+        local info = vim.fn.cmdcomplete_info()
+        local match = info.pum_visible == 1 and info.matches[info.selected + 1]
+        if vim.v.char == '\r' and match and vim.startswith(vim.fn.getcmdline(), 'find ') then
+            vim.fn.setcmdline('find ' .. vim.fn.fnameescape(match))
+        end
+    end,
+})
+
+-- grep
 local function grep(pattern)
     if not pattern or pattern == '' then return end
     vim.cmd.grep {
