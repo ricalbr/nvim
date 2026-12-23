@@ -1,193 +1,161 @@
--- Cheatsheet module - open with :lua require('cheatsheet').open()
--- Or bind to a key: vim.keymap.set('n', '<Leader>ch', function() require('cheatsheet').open() end, { desc = 'Open cheatsheet' })
-
+-- keymaps cheatsheet, open with <Leader>ch
 local M = {}
 
-local keymaps = {
-    { mode = 'n', lhs = '<Leader>ch', rhs = 'Open cheatsheet', desc = 'Cheatsheet (this window)' },
-    { mode = '', lhs = '', rhs = '', desc = '' }, -- spacer
-    { mode = 'n', lhs = 'Global Essentials', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'n', lhs = '<Space>', rhs = '<Nop>', desc = 'Leader key' },
-    { mode = 'n', lhs = '<C-S>', rhs = 'Save file', desc = 'Save' },
-    { mode = { 'i', 'x' }, lhs = '<C-S>', rhs = 'Save & exit to Normal', desc = 'Save and go to Normal mode' },
-    { mode = 'i', lhs = 'jk', rhs = '<Esc><Esc>', desc = 'Exit insert mode' },
-    { mode = 'n', lhs = '\\', rhs = '<Cmd>bd<CR>', desc = 'Delete buffer' },
-    { mode = 'n', lhs = 'J', rhs = 'mzJ`z', desc = 'Join lines (keep cursor)' },
-    { mode = { 'n', 'x' }, lhs = 'j / k', rhs = 'gj / gk', desc = 'Move by visual line (wrapped)' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Clipboard', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'x', lhs = 'p', rhs = '"_dP', desc = 'Paste without overriding register' },
-    { mode = { 'n', 'x' }, lhs = 'gy', rhs = '"+y', desc = 'Copy to system clipboard' },
-    { mode = 'n', lhs = 'gp', rhs = '"+p', desc = 'Paste from system clipboard' },
-    { mode = 'x', lhs = 'gp', rhs = '"+P', desc = 'Paste from system clipboard (visual)' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Search & Navigation', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'n', lhs = 'n / N', rhs = 'Smart next/prev (centered)', desc = 'Next/Prev search result' },
-    { mode = 'n', lhs = '* / #', rhs = 'Search word under cursor (centered)', desc = 'Search word forward/back' },
-    { mode = 'n', lhs = 'g* / g#', rhs = 'Search partial word (centered)', desc = 'Search partial word' },
-    { mode = 'n', lhs = '{ / }', rhs = 'Paragraph jump (centered)', desc = 'Paragraph navigation' },
-    { mode = 'n', lhs = '<C-u> / <C-d>', rhs = 'Half-page up/down (centered)', desc = 'Scroll half page' },
-    { mode = 'x', lhs = 'g/', rhs = '/\\%V', desc = 'Search inside visual selection' },
-    { mode = 'v', lhs = '< / >', rhs = '<gv / >gv', desc = 'Indent & keep selection' },
-    { mode = 'n', lhs = '<Leader>ss', rhs = 'set spell!', desc = 'Toggle spell check' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Diagnostics', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'n', lhs = '<Leader>q', rhs = 'diagnostic.setloclist', desc = 'Open diagnostic quickfix' },
-    { mode = 'n', lhs = '<Leader>k', rhs = 'diagnostic.open_float()', desc = 'Show diagnostic float' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'FZF-Lua (Leader)', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'n', lhs = '<Leader>sf', rhs = 'FzfLua files', desc = 'Search Files' },
-    { mode = 'n', lhs = '<Leader>sg', rhs = 'FzfLua live_grep', desc = 'Search Grep' },
-    { mode = 'n', lhs = '<Leader>sb', rhs = 'FzfLua buffers', desc = 'Search Buffers' },
-    { mode = 'n', lhs = '<Leader>sm', rhs = 'FzfLua marks', desc = 'Search Marks' },
-    { mode = 'n', lhs = '<Leader>sk', rhs = 'FzfLua keymaps', desc = 'Search Keymaps (built-in)' },
-    { mode = 'n', lhs = '<Leader>sw', rhs = 'FzfLua grep_cword', desc = 'Search Word under cursor' },
-    { mode = 'n', lhs = '<Leader>sh', rhs = 'FzfLua helptags', desc = 'Search Help Tags' },
-    { mode = 'n', lhs = '<Leader>sp', rhs = 'FzfLua spell_suggest', desc = 'Spelling Suggestions' },
-    { mode = 'n', lhs = '<Leader>gc', rhs = 'FzfLua git_commits', desc = 'Browse File Commits' },
-    { mode = 'n', lhs = '<Leader>gs', rhs = 'FzfLua git_status', desc = 'Browse Git Status' },
-    { mode = 'n', lhs = '<Leader>cd', rhs = 'FzfLua lsp_definitions', desc = 'Jump to Definition' },
-    { mode = 'n', lhs = '<Leader>ci', rhs = 'FzfLua lsp_implementations', desc = 'Jump to Implementations' },
-    { mode = 'n', lhs = '<Leader>cr', rhs = 'FzfLua lsp_references', desc = 'LSP References' },
-    { mode = 'n', lhs = '<Leader><Leader>', rhs = 'FzfLua resume', desc = 'Resume last FZF search' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Oil (File Explorer)', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'n', lhs = '<Leader>e', rhs = 'Oil --float .', desc = 'Open Oil in CWD (float)' },
-    { mode = 'n', lhs = '<M-h>', rhs = 'actions.select_split', desc = 'Open in horizontal split (in Oil)' },
-    { mode = 'n', lhs = '<M-v>', rhs = 'actions.select_vsplit', desc = 'Open in vertical split (in Oil)' },
-    { mode = 'n', lhs = 'h', rhs = 'actions.parent', desc = 'Go to parent directory (in Oil)' },
-    { mode = 'n', lhs = 'l', rhs = 'actions.select', desc = 'Open file/directory (in Oil)' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Code Runner (Leader r)', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'n', lhs = '<leader>rr', rhs = 'w | RunCode', desc = 'Save and run code' },
-    { mode = 'n', lhs = '<leader>rf', rhs = 'w | RunFile', desc = 'Save and run current file' },
-    { mode = 'n', lhs = '<leader>rtf', rhs = 'w | RunFile tab', desc = 'Save and run file on new tab' },
-    { mode = 'n', lhs = '<leader>rp', rhs = 'w | RunProject', desc = 'Save and run project' },
-    { mode = 'n', lhs = '<leader>rc', rhs = 'RunClose', desc = 'Close code runner window' },
-    { mode = 'n', lhs = '<leader>crf', rhs = 'CRFiletype', desc = 'Open CodeRunner filetype config' },
-    { mode = 'n', lhs = '<leader>crp', rhs = 'CRProjects', desc = 'Open CodeRunner project config' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Mini.surround', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'n', lhs = 'ys', rhs = 'Add surrounding', desc = 'Add surrounding (e.g. ysiw")' },
-    { mode = 'n', lhs = 'ds', rhs = 'Delete surrounding', desc = 'Delete surrounding (e.g. ds")' },
-    { mode = 'n', lhs = 'cs', rhs = 'Change surrounding', desc = 'Change surrounding (e.g. cs"\' )' },
-    { mode = 'x', lhs = 'Sa', rhs = 'Add surrounding (visual)', desc = 'Add surrounding in visual mode' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Mini.snippets (Insert)', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'i', lhs = '<Tab>', rhs = 'Expand snippet (if trigger)', desc = 'Expand snippet at cursor (only with trigger)' },
-    { mode = 'i', lhs = '<C-j>', rhs = 'Jump next placeholder', desc = 'Next snippet placeholder' },
-    { mode = 'i', lhs = '<C-k>', rhs = 'Jump prev placeholder', desc = 'Previous snippet placeholder' },
-    { mode = 'i', lhs = '<C-c>', rhs = 'Stop snippet mode', desc = 'Exit snippet expansion' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Blink.cmp (Insert)', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'i', lhs = '<C-space>', rhs = 'Show/hide completion', desc = 'Trigger completion menu' },
-    { mode = 'i', lhs = '<CR>', rhs = 'Accept completion', desc = 'Accept selected item' },
-    { mode = 'i', lhs = '<C-e>', rhs = 'Hide completion', desc = 'Dismiss completion menu' },
-    { mode = 'i', lhs = '<Tab> / <S-Tab>', rhs = 'Select next/prev', desc = 'Navigate completion menu' },
-    { mode = 'i', lhs = '<C-n> / <C-p>', rhs = 'Select next/prev', desc = 'Navigate completion menu' },
-    { mode = 'i', lhs = '<C-f> / <C-b>', rhs = 'Scroll docs down/up', desc = 'Scroll documentation' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Treesitter', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'n', lhs = '<C-space>', rhs = 'Incremental selection', desc = 'Init/expand selection' },
-    { mode = 'n', lhs = '<bs>', rhs = 'Decrement selection', desc = 'Shrink selection' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Python (buffer-local)', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'n', lhs = '<F7>', rhs = 'Run Python file', desc = 'Run current Python file in terminal' },
-    { mode = 'i', lhs = '<F7>', rhs = 'Run Python file', desc = 'Run current Python file (from insert)' },
-    { mode = { 'n', 't' }, lhs = '<Leader>tc', rhs = 'Close Python terminal', desc = 'Close Python terminal window' },
-    { mode = '', lhs = '', rhs = '', desc = '' },
-    { mode = 'n', lhs = 'Plugin Management', rhs = '', desc = '━━━━━━━━━━━━━━━━━━━━━' },
-    { mode = 'n', lhs = '<Leader>pc', rhs = 'pack_clean()', desc = 'Remove unused plugins' },
+-- { section, { mode, keys, description }, ... }
+local sections = {
+    { 'General',
+        { 'n',   '<Leader>ch',      'This cheatsheet' },
+        { 'nix', '<C-s>',           'Save (and go to Normal mode)' },
+        { 'i',   'jk / kj',         'Exit Insert mode' },
+        { 'n',   '\\',              'Delete buffer' },
+        { 'n',   'q',               'Close help, man, git, quickfix, Oil' },
+        { 'n',   '<Leader>ss',      'Toggle spell checking' },
+        { 'n',   '<Leader>pc',      'Remove unused plugins' },
+    },
+    { 'Editing',
+        { 'n',   'J',               'Join lines (keep cursor)' },
+        { 'x',   '< / >',           'Indent and keep selection' },
+        { 'nx',  'gc / gcc',        'Toggle comment / on line' },
+        { 'n',   '[<Space> ]<Space>', 'Add empty line above / below' },
+        { 'nx',  'ga / gA',         'Align / with preview' },
+        { 'n',   'ys / ds / cs',    'Add / delete / change surrounding' },
+        { 'x',   'Sa',              'Add surrounding' },
+    },
+    { 'Clipboard',
+        { 'x',   'p',               'Paste without overriding register' },
+        { 'nx',  'gy / gp',         'Copy to / paste from system clipboard' },
+    },
+    { 'Movement and search',
+        { 'nx',  'j / k',           'Move by visual line' },
+        { 'n',   '{ / }',           'Prev / next paragraph (centered)' },
+        { 'n',   '<C-u> / <C-d>',   'Half page up / down (centered)' },
+        { 'n',   'n / N',           'Search forward / backward (centered)' },
+        { 'n',   '* / #',           'Search word under cursor (centered)' },
+        { 'n',   'g* / g#',         'Search partial word (centered)' },
+        { 'x',   'g/',              'Search inside selection' },
+    },
+    { 'Find',
+        { 'n',   '<Leader>sf',      'Find files' },
+        { 'n',   '<Leader>sg',      'Grep' },
+        { 'nx',  '<Leader>sw',      'Grep word under cursor' },
+        { 'n',   '[q / ]q',         'Prev / next quickfix item' },
+        { 'n',   '[b / ]b',         'Prev / next buffer' },
+    },
+    { 'Oil',
+        { 'n',   '<Leader>e',       'Open Oil in the working directory' },
+        { 'n',   'h / l',           'Parent directory / open (in Oil)' },
+        { 'n',   '<M-h> / <M-v>',   'Open in horizontal / vertical split (in Oil)' },
+    },
+    { 'Diagnostics and LSP',
+        { 'n',   '<Leader>q',       'Diagnostics in quickfix' },
+        { 'n',   '<Leader>k',       'Show diagnostic under cursor' },
+        { 'n',   '[d / ]d',         'Prev / next diagnostic' },
+        { 'n',   'K',               'Hover documentation' },
+        { 'n',   '<C-]>',           'Go to definition' },
+        { 'n',   'grr / gri / grt', 'References / implementation / type' },
+        { 'n',   'grn',             'Rename' },
+        { 'nx',  'gra',             'Code action' },
+        { 'n',   'gO',              'Document symbols' },
+    },
+    { 'Treesitter',
+        { 'xo',  'an / in',         'Expand / shrink selection' },
+        { 'x',   '[n / ]n',         'Select prev / next node' },
+        { 'n',   'za / zA',         'Toggle fold / recursively' },
+        { 'n',   'zR / zM',         'Open / close all folds' },
+    },
+    { 'Text objects',
+        { 'xo',  'a / i + ( " f a t', 'Bracket, quote, call, argument, tag' },
+        { 'xo',  'aN / iN',         'Next text object' },
+        { 'xo',  'al / il',         'Last text object' },
+        { 'xo',  'ai / ii',         'Indent scope' },
+    },
+    { 'Git hunks',
+        { 'nx',  'ha / hr',         'Apply / reset hunk' },
+        { 'n',   '[h / ]h',         'Prev / next hunk' },
+    },
+    { 'Completion and snippets',
+        { 'i',   '<C-Space>',       'Show / hide completion' },
+        { 'i',   '<M-d>',           'Toggle documentation / signature help' },
+        { 'i',   '<Tab> / <S-Tab>', 'Next / prev item (also <C-n> / <C-p>)' },
+        { 'i',   '<CR> / <C-e>',    'Accept / dismiss' },
+        { 'i',   '<C-f> / <C-b>',   'Scroll documentation' },
+        { 'i',   '<Tab>',           'Expand snippet (menu closed)' },
+        { 'i',   '<C-j> / <C-k>',   'Next / prev snippet placeholder' },
+        { 'i',   '<C-c>',           'Stop snippet' },
+    },
+    { 'Code runner',
+        { 'n',   '<Leader>rr',      'Save and run code' },
+        { 'n',   '<Leader>rf',      'Save and run file' },
+        { 'n',   '<Leader>rtf',     'Save and run file in a new tab' },
+        { 'n',   '<Leader>rp',      'Save and run project' },
+        { 'n',   '<Leader>rc',      'Close runner window' },
+        { 'n',   '<Leader>crf',     'Edit filetype config' },
+        { 'n',   '<Leader>crp',     'Edit project config' },
+    },
+    { 'C++',
+        { 'ni',  '<F6>',            'Compile with sanitizers' },
+        { 'ni',  '<F7>',            'Compile with -O2' },
+        { 'ni',  '<F8>',            'Run' },
+        { 'n',   '<F9>',            'Debug (Termdebug)' },
+    },
+    { 'TeX and Typst',
+        { 'ni',  '<F7>',            'Compile with :make' },
+        { 'ni',  '<F8>',            'Compile with pdflatex / typst watch' },
+        { 'n',   '<Leader>o',       'Open PDF' },
+        { 'n',   '<Leader>tp/ts/th', 'Export PDF / SVG / HTML (Typst)' },
+        { 'i',   '<C-l>',           'Fix last spelling mistake (also Markdown)' },
+    },
 }
 
-local function format_key(lhs)
-    if lhs == '' then return '' end
-    return string.format('%-25s', lhs)
-end
-
 function M.open()
-    local lines = {}
-    local highlights = {}
+    local lines, highlights = {}, {}
+    local function add(line, ...)
+        table.insert(lines, line)
+        for _, hl in ipairs { ... } do table.insert(highlights, { #lines - 1, unpack(hl) }) end
+    end
 
-    for i, km in ipairs(keymaps) do
-        local mode_str = type(km.mode) == 'table' and table.concat(km.mode, ',') or km.mode
-        local line = string.format('  %-6s %s  %s', mode_str, format_key(km.lhs), km.desc)
-
-        if km.desc:match('^━') then
-            -- Section header
-            table.insert(lines, '')
-            table.insert(lines, '  ' .. km.lhs)
-            table.insert(highlights, { line = #lines, group = 'Title' })
-        elseif km.lhs == '' and km.desc == '' then
-            -- Spacer
-            table.insert(lines, '')
-        else
-            table.insert(lines, line)
-            -- Highlight the key
-            if km.lhs ~= '' then
-                local key_start = 9 -- "  n      " = 9 chars
-                table.insert(highlights, { line = #lines, col_start = key_start, col_end = key_start + #km.lhs, group = 'Special' })
-            end
-            -- Highlight mode
-            table.insert(highlights, { line = #lines, col_start = 2, col_end = 2 + #mode_str, group = 'Comment' })
+    for i, section in ipairs(sections) do
+        if i > 1 then add('') end
+        add('  ' .. section[1], { 'Title', 2, -1 })
+        for _, map in ipairs { unpack(section, 2) } do
+            local mode, keys, desc = unpack(map)
+            add(('  %-4s %-19s %s'):format(mode, keys, desc), { 'Comment', 2, 6 }, { 'Special', 7, 7 + #keys })
         end
     end
 
-    -- Create floating window
-    local width = 70
-    local height = #lines
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
     vim.bo[buf].modifiable = false
-    vim.bo[buf].buftype = 'nofile'
     vim.bo[buf].bufhidden = 'wipe'
     vim.bo[buf].filetype = 'cheatsheet'
 
-    -- Apply highlights
     local ns = vim.api.nvim_create_namespace('cheatsheet')
     for _, hl in ipairs(highlights) do
-        if hl.col_start then
-            vim.api.nvim_buf_add_highlight(buf, ns, hl.group, hl.line - 1, hl.col_start, hl.col_end)
-        else
-            vim.api.nvim_buf_add_highlight(buf, ns, hl.group, hl.line - 1, 0, -1)
-        end
+        local row, group, from, to = unpack(hl)
+        vim.hl.range(buf, ns, group, { row, from }, { row, to })
     end
 
+    local width = 74
     local win = vim.api.nvim_open_win(buf, true, {
         relative = 'editor',
         width = width,
-        height = math.min(height, vim.o.lines - 4),
-        row = 2,
+        height = math.min(#lines, vim.o.lines - 4),
+        row = 1,
         col = math.floor((vim.o.columns - width) / 2),
         style = 'minimal',
-        border = 'rounded',
         title = ' ⌨  Keymaps Cheatsheet ',
         title_pos = 'center',
     })
-
     vim.wo[win].wrap = false
     vim.wo[win].cursorline = true
 
-    -- Close on q, <Esc>, or click outside
     local function close()
-        if vim.api.nvim_win_is_valid(win) then
-            vim.api.nvim_win_close(win, true)
-        end
+        if vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_close(win, true) end
     end
-
-    vim.keymap.set('n', 'q', close, { buffer = buf, nowait = true, silent = true })
-    vim.keymap.set('n', '<Esc>', close, { buffer = buf, nowait = true, silent = true })
-    vim.keymap.set('n', '<CR>', close, { buffer = buf, nowait = true, silent = true })
-
-    -- Auto-close on cursor move outside
-    vim.api.nvim_create_autocmd('WinLeave', {
-        buffer = buf,
-        once = true,
-        callback = close,
-    })
+    for _, key in ipairs { 'q', '<Esc>', '<CR>' } do
+        vim.keymap.set('n', key, close, { buffer = buf, nowait = true })
+    end
+    vim.api.nvim_create_autocmd('WinLeave', { buffer = buf, once = true, callback = close })
 end
-
--- Also provide a command
-vim.api.nvim_create_user_command('Cheatsheet', function() M.open() end, { desc = 'Open keymaps cheatsheet' })
 
 return M

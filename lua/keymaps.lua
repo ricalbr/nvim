@@ -1,119 +1,77 @@
--- key bindings
+-- global key bindings; filetype specific ones are in after/ftplugin
+-- keep lua/cheatsheet.lua in sync
 local keymap = vim.keymap.set
-local opts = { noremap = true, silent = true }
+local opts = { silent = true }
 
--- keymaps for better default experience
+-- general
+keymap({ 'n', 'v' }, '<Space>', '<Nop>', opts)
 keymap('i', 'jk', '<Esc><Esc>', opts)
-keymap('n', '\\', '<Cmd>bd<CR>', opts)
-
--- map C-s to save the file, in all the modes
+keymap('i', 'kj', '<Esc><Esc>', opts)
+keymap('n', '\\', '<Cmd>bd<CR>', { desc = 'Delete buffer' })
 keymap('n', '<C-S>', '<Cmd>silent! update | redraw<CR>', { desc = 'Save' })
 keymap({ 'i', 'x' }, '<C-S>', '<Esc><Cmd>silent! update | redraw<CR>', { desc = 'Save and go to Normal mode' })
+keymap('n', '<Leader>ss', '<Cmd>set spell!<CR>', { desc = 'Toggle spell checking' })
+keymap('n', '<Leader>ch', function() require('cheatsheet').open() end, { desc = 'Open keymaps cheatsheet' })
+for _, key in ipairs { '<Down>', '<Up>', '<Left>', '<Right>' } do
+    keymap({ 'n', 'i' }, key, '<Nop>', opts)
+end
 
--- keep searches centered on screen
-local keys_to_center = { 'n', 'N', '*', '#', 'g*', 'g#', '{', '}', '<C-u>', '<C-d>' }
-for _, key in ipairs(keys_to_center) do
+-- editing
+keymap('n', 'J', 'mzJ`z', { desc = 'Join lines keeping the cursor position' })
+keymap('v', '<', '<gv', opts)
+keymap('v', '>', '>gv', opts)
+keymap('x', 'Sa', [[:<C-u>lua MiniSurround.add('visual')<CR>]], { silent = true, desc = 'Add surrounding' })
+
+-- movement: by visual line (don't skip wrapped lines), centered on screen
+keymap({ 'n', 'x' }, 'k', [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent = true })
+keymap({ 'n', 'x' }, 'j', [[v:count == 0 ? 'gj' : 'j']], { expr = true, silent = true })
+for _, key in ipairs { '*', '#', 'g*', 'g#', '{', '}', '<C-u>', '<C-d>' } do
     keymap('n', key, key .. 'zz', opts)
 end
 
--- toggle spell
-keymap('n', '<Leader>ss', '<Cmd>set spell!<CR>', { desc = 'Toggle spell checking' })
+-- search: `n` always goes forward and `N` backward
+-- https://github.com/mhinz/vim-galore#saner-behavior-of-n-and-n
+keymap('n', 'n', "'Nn'[v:searchforward].'zvzz'", { expr = true, desc = 'Next search result' })
+keymap('n', 'N', "'nN'[v:searchforward].'zvzz'", { expr = true, desc = 'Prev search result' })
+keymap({ 'x', 'o' }, 'n', "'Nn'[v:searchforward]", { expr = true, desc = 'Next search result' })
+keymap({ 'x', 'o' }, 'N', "'nN'[v:searchforward]", { expr = true, desc = 'Prev search result' })
+-- not silent, for it to take effect immediately
+keymap('x', 'g/', '<Esc>/\\%V', { desc = 'Search inside visual selection' })
 
--- join lines keeping the cursor position
-keymap('n', 'J', 'mzJ`z', opts)
-
--- move vertically by visual line (don't skip wrapped lines)
-keymap({ 'n', 'x' }, 'k', [[v:count == 0 ? 'gk' : 'k']], { expr = true, silent = true })
-keymap({ 'n', 'x' }, 'j', [[v:count == 0 ? 'gj' : 'j']], { expr = true, silent = true })
-
--- Copy/paste with system clipboard
+-- clipboard
 keymap('x', 'p', [["_dP]], { desc = 'Paste without overriding register' })
 keymap({ 'n', 'x' }, 'gy', '"+y', { desc = 'Copy to system clipboard' })
 keymap('n', 'gp', '"+p', { desc = 'Paste from system clipboard' })
 keymap('x', 'gp', '"+P', { desc = 'Paste from system clipboard' })
 
--- Search inside visually highlighted text. Use `silent = false` for it to make effect immediately.
-keymap('x', 'g/', '<esc>/\\%V', { silent = false, desc = 'Search inside visual selection' })
-
--- retain visual selection after `>` or `<`
-keymap('v', '<', '<gv', opts)
-keymap('v', '>', '>gv', opts)
-
--- no K or arrow keys
-keymap('n', '<K>', '<NOP>', opts)
-local keys_to_disable = { '<Down>', '<Up>', '<Left>', '<Right>' }
-for _, key in ipairs(keys_to_disable) do
-    keymap({ 'n', 'i' }, key, '<NOP>', opts)
-end
-
--- diagnostic keymaps
-keymap('n', '<Leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic Quickfix list' })
-keymap('n', '<Leader>k', '<Cmd>lua vim.diagnostic.open_float()<CR>', { desc = 'Open diagnostic float' })
-
--- https://github.com/mhinz/vim-galore#saner-behavior-of-n-and-n
--- stylua: ignore start
-keymap('n', 'n', "'Nn'[v:searchforward].'zv'", { expr = true, desc = 'Next Search Result' })
-keymap('x', 'n', "'Nn'[v:searchforward]", { expr = true, desc = 'Next Search Result' })
-keymap('o', 'n', "'Nn'[v:searchforward]", { expr = true, desc = 'Next Search Result' })
-keymap('n', 'N', "'nN'[v:searchforward].'zv'", { expr = true, desc = 'Prev Search Result' })
-keymap('x', 'N', "'nN'[v:searchforward]", { expr = true, desc = 'Prev Search Result' })
-keymap('o', 'N', "'nN'[v:searchforward]", { expr = true, desc = 'Prev Search Result' })
-
--- fzf-lua
-keymap('n', '<Leader>sf', '<Cmd>FzfLua files<CR>', { desc = 'Search Files' })
-keymap('n', '<Leader>sg', '<Cmd>FzfLua live_grep<CR>', { desc = 'Search Grep' })
-keymap('n', '<Leader>sm', '<Cmd>FzfLua marks<CR>', { desc = 'Search Marks' })
-keymap('n', '<Leader>sk', '<Cmd>FzfLua keymaps<CR>', { desc = 'Search Keymaps' })
-keymap('n', '<Leader>sb', '<Cmd>FzfLua buffers<CR>', { desc = 'Search Buffers' })
-keymap('n', '<Leader>sw', '<Cmd>FzfLua grep_cword<CR>', { desc = 'Search Word' })
-keymap('n', '<Leader>sh', '<Cmd>FzfLua helptags<CR>', { desc = 'Search Help Tags' })
-keymap('n', '<Leader>sp', '<Cmd>FzfLua spell_suggest<CR>', { desc = 'Spelling Suggestions' })
-keymap('n', '<Leader>gc', '<Cmd>FzfLua git_commits<CR>', { desc = 'Browse File Commits' })
-keymap('n', '<Leader>gs', '<Cmd>FzfLua git_status<CR>', { desc = 'Browse Git Status' })
-keymap('n', '<Leader>cd', '<Cmd>FzfLua lsp_definitions<CR>', { desc = 'Jump to Definition' })
-keymap('n', '<Leader>ci', '<Cmd>FzfLua lsp_implementations<CR>', { desc = 'Jump to Implementations' })
-keymap('n', '<Leader>cr', '<Cmd>FzfLua lsp_references<CR>', { desc = 'LSP References' })
-keymap('n', '<Leader><Leader>', '<Cmd>FzfLua resume<CR>', { desc = 'Resume FZF search' })
--- stylua: ignore end
-
--- oil
+-- find files and text
+keymap('n', '<Leader>sf', ':find ', { desc = 'Find files' })
+keymap('n', '<Leader>sg', function() require('find').grep() end, { desc = 'Grep' })
+keymap({ 'n', 'v' }, '<Leader>sw', function() require('find').grep_word() end, { desc = 'Grep word under cursor' })
 keymap('n', '<Leader>e', '<Cmd>Oil --float .<CR>', { desc = 'Open Oil on current working directory' })
 
--- remove unused package
-local function pack_clean()
-    local active_plugins = {}
-    local unused_plugins = {}
-
-    for _, plugin in ipairs(vim.pack.get()) do
-        active_plugins[plugin.spec.name] = plugin.active
-    end
-
-    for _, plugin in ipairs(vim.pack.get()) do
-        if not active_plugins[plugin.spec.name] then
-            table.insert(unused_plugins, plugin.spec.name)
-        end
-    end
-
-    if #unused_plugins == 0 then
-        print('No unused plugins.')
-        return
-    end
-
-    local choice = vim.fn.confirm('Remove unused plugins?', '&Yes\n&No', 2)
-    if choice == 1 then
-        vim.pack.del(unused_plugins)
-    end
-end
-keymap('n', '<Leader>pc', pack_clean, { desc = 'Remove unused plugins' })
+-- diagnostics
+keymap('n', '<Leader>q', function() vim.diagnostic.setqflist() end, { desc = 'Open diagnostic Quickfix list' })
+keymap('n', '<Leader>k', function() vim.diagnostic.open_float() end, { desc = 'Open diagnostic float' })
 
 -- code_runner
-keymap('n', '<leader>rr', '<Cmd>w | RunCode<CR>', { desc = 'Save and run code' })
-keymap('n', '<leader>rf', '<Cmd>w | RunFile<CR>', { desc = 'Save and run current file' })
-keymap('n', '<leader>rtf', '<Cmd>w | RunFile tab<CR>', { desc = 'Save and run current file on new tab' })
-keymap('n', '<leader>rp', '<Cmd>w | RunProject<CR>', { desc = 'Save and run project' })
-keymap('n', '<leader>rc', '<Cmd>RunClose<CR>', { desc = 'Close code runner window' })
-keymap('n', '<leader>crf', '<Cmd>CRFiletype<CR>', { desc = 'Open CodeRunner filetype config' })
-keymap('n', '<leader>crp', '<Cmd>CRProjects<CR>', { desc = 'Open CodeRunner project config' })
+keymap('n', '<Leader>rr', '<Cmd>w | RunCode<CR>', { desc = 'Save and run code' })
+keymap('n', '<Leader>rf', '<Cmd>w | RunFile<CR>', { desc = 'Save and run current file' })
+keymap('n', '<Leader>rtf', '<Cmd>w | RunFile tab<CR>', { desc = 'Save and run current file on new tab' })
+keymap('n', '<Leader>rp', '<Cmd>w | RunProject<CR>', { desc = 'Save and run project' })
+keymap('n', '<Leader>rc', '<Cmd>RunClose<CR>', { desc = 'Close code runner window' })
+keymap('n', '<Leader>crf', '<Cmd>CRFiletype<CR>', { desc = 'Open CodeRunner filetype config' })
+keymap('n', '<Leader>crp', '<Cmd>CRProjects<CR>', { desc = 'Open CodeRunner project config' })
 
--- cheatsheet
-keymap('n', '<Leader>ch', function() require('cheatsheet').open() end, { desc = 'Open keymaps cheatsheet' })
+-- remove plugins that are on disk but not in the config
+keymap('n', '<Leader>pc', function()
+    local unused = {}
+    for _, plugin in ipairs(vim.pack.get(nil, { info = false })) do
+        if not plugin.active then table.insert(unused, plugin.spec.name) end
+    end
+    if #unused == 0 then
+        print('No unused plugins.')
+    elseif vim.fn.confirm('Remove unused plugins?\n' .. table.concat(unused, '\n'), '&Yes\n&No', 2) == 1 then
+        vim.pack.del(unused)
+    end
+end, { desc = 'Remove unused plugins' })

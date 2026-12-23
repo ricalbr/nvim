@@ -23,6 +23,3 @@ vim.opt_local.formatoptions:remove({ "c", "r", "o" })
 
 -- highlight search minimally
 vim.opt_local.hlsearch = false
-
--- Goyo keymap
-vim.keymap.set('n', '<Leader>ml', '<Cmd>Goyo<CR>', { buffer = true, desc = 'Toggle Goyo' })

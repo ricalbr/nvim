@@ -1,44 +1,35 @@
-local ignore_patterns = {
-	"node_modules",
-	"%.git",
-	"%.cache",
-	"dist",
-	"build",
-	"%.tmp",
-	"%.log",
-}
+-- native file finder and grep, mapped in keymaps.lua
+local M = {}
 
-function _G.native_find(text, _)
-	local files = vim.fn.glob("**/*", true, true)
-	local result = {}
-	for _, f in ipairs(files) do
-		if vim.fn.isdirectory(f) == 0 then
-			local skip = false
-			for _, pat in ipairs(ignore_patterns) do
-				if f:match(pat) then
-					skip = true
-					break
-				end
-			end
-			if not skip then
-				result[#result + 1] = f
-			end
-		end
-	end
-	return vim.fn.matchfuzzy(result, text)
+vim.o.findfunc = "v:lua.require'find'.find"
+vim.o.grepprg = 'rg --vimgrep --smart-case --hidden --glob=!.git'
+
+function M.find(text)
+    local files = vim.fn.systemlist { 'rg', '--files' }
+    return text == '' and files or vim.fn.matchfuzzy(files, text)
 end
-vim.opt.findfunc = "v:lua.native_find"
 
-vim.keymap.set("n", "<leader>sf", ":find ", { silent = false })
+-- show the matches while typing
+vim.api.nvim_create_autocmd('CmdlineChanged', {
+    pattern = ':',
+    callback = function()
+        if vim.startswith(vim.fn.getcmdline(), 'find ') then vim.fn.wildtrigger() end
+    end,
+})
 
-vim.opt.grepprg = "rg --vimgrep --smart-case --hidden"
-vim.opt.grepformat = "%f:%l:%c:%m"
+local function grep(pattern)
+    if not pattern or pattern == '' then return end
+    vim.cmd.grep {
+        args = { '--', vim.fn.shellescape(pattern) },
+        bang = true,
+        magic = { file = false, bar = false }, -- keep `%`, `#` and `|` literal
+        mods = { silent = true },
+    }
+    vim.cmd.copen()
+end
 
-vim.keymap.set("n", "<leader>sg", function()
-	vim.ui.input({ prompt = "Grep: " }, function(pattern)
-		if pattern then
-			vim.cmd("silent grep! " .. vim.fn.fnameescape(pattern))
-			vim.cmd("copen")
-		end
-	end)
-end, { silent = true })
+function M.grep() vim.ui.input({ prompt = 'Grep: ' }, grep) end
+
+function M.grep_word() grep(vim.fn.expand('<cword>')) end
+
+return M

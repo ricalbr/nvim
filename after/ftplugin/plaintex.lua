@@ -14,8 +14,8 @@ local opts = { noremap = true, silent = true, buffer = true }
 vim.keymap.set('i', '<C-l>', '<c-g>u<Esc>[s1z=`]a<c-g>u', opts)
 
 -- generate the document and open pdf
-vim.keymap.set('i', '<F7>', '<Esc><cmd>w <bar> Make % <CR>', opts)
-vim.keymap.set('n', '<F7>', '<cmd>w <bar> Make % <CR>', opts)
+vim.keymap.set('i', '<F7>', '<Esc><cmd>w <bar> make % <CR>', opts)
+vim.keymap.set('n', '<F7>', '<cmd>w <bar> make % <CR>', opts)
 
 -- compilation using pdflatex (direct)
 vim.keymap.set('i', '<F8>', '<Esc><cmd>w <bar> !pdflatex % <CR>', opts)

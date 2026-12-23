@@ -5,7 +5,6 @@ vim.opt_local.shiftwidth = 4
 vim.opt_local.expandtab = true
 vim.opt_local.fileformat = 'unix'
 vim.opt_local.foldlevel = 99
-vim.opt_local.foldlevelstart = 99
 vim.opt_local.commentstring = '//%s' -- avoid /*%s*/ commstring
 
 local opts = { noremap = true, silent = true, buffer = true }
@@ -24,7 +23,7 @@ vim.keymap.set('n', '<F8>', '<cmd>!./%:r<CR>', opts)
 vim.keymap.set('i', '<F8>', '<Esc><cmd>!./%:r<CR>', opts)
 
 -- debugging
-vim.keymap.set('n', '<F9>', '<cmd>gdb ./%:r<CR>', opts)
+vim.keymap.set('n', '<F9>', '<cmd>packadd termdebug <bar> Termdebug %:r<CR>', opts)
 
 -- NB: to remove/change these mappings use :mapclear <buffer>
 --     see also :h map-<buffer>
