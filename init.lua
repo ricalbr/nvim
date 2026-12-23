@@ -12,6 +12,7 @@ vim.o.undofile = true
 vim.o.mouse = 'a'
 vim.o.winborder = 'rounded'
 vim.o.cursorline = true
+vim.opt.guicursor:append('n-v-c-sm-i-ci-ve-r-cr-o:Cursor') -- color from the colorscheme
 vim.o.ignorecase = true
 vim.o.shiftwidth = 4
 vim.o.tabstop = 4
@@ -43,7 +44,7 @@ vim.schedule(function()
 end)
 
 -- colorscheme
-vim.cmd.colorscheme('spring')
+vim.cmd.colorscheme('minus')
 
 -- python provider: set early, before any require() that might trigger it
 vim.g.python3_host_prog = '/home/ricalbr/.pyenv/shims/python'
