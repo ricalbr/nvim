@@ -19,7 +19,7 @@ local function attach(buf)
     if vim.wo.foldmethod == 'manual' and has_query(lang, 'folds') then
         vim.wo[0][0].foldmethod = 'expr'
         vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-        vim.wo[0][0].foldcolumn = '1'
+        -- vim.wo[0][0].foldcolumn = '1'
     end
 
     if has_query(lang, 'indents') then
