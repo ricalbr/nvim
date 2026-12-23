@@ -36,6 +36,7 @@ local sections = {
     },
     { 'Find',
         { 'n',   '<Leader>sf',      'Find files' },
+        { 'n',   '<Leader>sF',      'Find all files, also hidden and git-ignored' },
         { 'n',   '<Leader>sg',      'Grep' },
         { 'nx',  '<Leader>sw',      'Grep word under cursor' },
         { 'n',   '[q / ]q',         'Prev / next quickfix item' },

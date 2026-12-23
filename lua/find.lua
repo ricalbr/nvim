@@ -4,8 +4,20 @@ local M = {}
 vim.o.findfunc = "v:lua.require'find'.find"
 vim.o.grepprg = 'rg --vimgrep --smart-case --hidden --glob=!.git'
 
-function M.find(text)
-    local files = vim.fn.systemlist { 'rg', '--files' }
+-- files and directories left out when finding all the files
+local blacklist = { '.git', '.venv', 'venv', 'node_modules', '__pycache__', '.*_cache', '*.pyc', '*.o' }
+
+M.all = false -- also find hidden and git-ignored files, until the command line is left
+
+function M.find(text, completing)
+    -- `:find` runs after `all` is reset: take an existing path as it is
+    if not completing and vim.fn.filereadable(text) == 1 then return { text } end
+    local cmd = { 'rg', '--files' }
+    if M.all then
+        vim.list_extend(cmd, { '--hidden', '--no-ignore' })
+        for _, name in ipairs(blacklist) do table.insert(cmd, '--glob=!' .. name) end
+    end
+    local files = vim.fn.systemlist(cmd)
     return text == '' and files or vim.fn.matchfuzzy(files, text)
 end
 
@@ -28,6 +40,8 @@ vim.api.nvim_create_autocmd('CmdlineLeavePre', {
         end
     end,
 })
+
+vim.api.nvim_create_autocmd('CmdlineLeave', { pattern = ':', callback = function() M.all = false end })
 
 -- grep
 local function grep(pattern)
