@@ -24,10 +24,6 @@
       "rev": "0ba9b9911720938f22d7c0bbdd6fd116888f6ddd",
       "src": "https://github.com/echasnovski/mini.nvim"
     },
-    "monoglow.nvim": {
-      "rev": "a249b1f55bfe9171e2f8aff7acf140f78ca4b2bb",
-      "src": "https://github.com/wnkz/monoglow.nvim"
-    },
     "nvim-lspconfig": {
       "rev": "69e09c3172550c5c345ebdde6e57e9967733c0d9",
       "src": "https://github.com/neovim/nvim-lspconfig"
@@ -41,13 +37,9 @@
       "rev": "4111fbea7a68b1f64527f3e531f78be895b286ee",
       "src": "https://github.com/stevearc/oil.nvim"
     },
-    "silentium.nvim": {
-      "rev": "c2c691773492b9a4a339b89628abd85c22e9b070",
-      "src": "https://github.com/silentium-theme/silentium.nvim"
-    },
-    "zenbones.nvim": {
-      "rev": "8304d8df9b823ff11e103afa62f38c39f534abe6",
-      "src": "https://github.com/mcchrish/zenbones.nvim"
+    "todo-comments.nvim": {
+      "rev": "31e3c38ce9b29781e4422fc0322eb0a21f4e8668",
+      "src": "https://github.com/folke/todo-comments.nvim"
     }
   }
 }
