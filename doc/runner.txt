@@ -1,0 +1,77 @@
+*runner.txt*  Run the current file or its project in a terminal
+
+USAGE                                                                 *runner*
+
+All the keys save the file first, except `<Leader>rc` and `<Leader>crf`.
+
+    <Leader>rr      run the project, or the file if there is none
+    <Leader>rf      run the file, in a split at the bottom
+    <Leader>rtf     run the file in a new tab
+    <Leader>rp      run the project
+    <Leader>rb      build with |:make|, the errors go to the |quickfix| list
+    <Leader>rc      close the terminal and stop the program
+    <Leader>crf     edit the run commands, in `lua/runner.lua`
+
+There is only one terminal: each run stops the previous program and replaces
+it. Press |i| in the terminal to type input for the program, and
+|CTRL-\_CTRL-N| to go back to Normal mode.
+
+Lua and Vim files are not run in a terminal, but with |:source|.
+
+FILETYPE KEYS                                               *runner-filetypes*
+
+They are defined in `after/ftplugin/`.
+
+C++
+    <Leader>rb      compile with the sanitizers (needs libasan and libubsan)
+    <Leader>rB      compile with -O2
+    <Leader>rx      run the program compiled by one of the two
+    <Leader>rd      debug it with |Termdebug| (needs gdb)
+
+LaTeX and Typst: to run a document means to compile it
+    <Leader>o       open the PDF in zathura, which reloads it when it changes
+    <Leader>rw      compile at every save, until `<Leader>rc` (only Typst)
+
+LANGUAGES                                                    *runner-commands*
+
+`M.commands` in `lua/runner.lua` has a shell command for each 'filetype'. To
+support a new language, add a line: >lua
+
+    ruby = 'ruby "$file"',
+<
+The command starts in the |current-directory|. Use `cd "$dir" && ...` to start
+in the one of the file. These variables are available, keep the quotes for the
+names with spaces:
+
+    $file       full path of the file           /home/me/code/main.cpp
+    $dir        directory of the file           /home/me/code
+    $stem       file name without extension     main
+
+`<Leader>rb` does not use this table, but 'makeprg': set it in the file of the
+language in `after/ftplugin/`.
+
+PROJECTS                                                     *runner-projects*
+
+`M.projects` in `lua/runner.lua` is a list of files that mark the root of a
+project, with the command to run there: >lua
+
+    { 'Makefile', 'make' },
+<
+The markers are searched from the directory of the file upwards. The nearest
+directory wins, then the order of the list. For a project with its own
+command, add a Makefile to its root.
+
+If `<Leader>rr` runs a project and you want only the file, use `<Leader>rf`.
+
+LUA                                                             *runner.run()*
+
+`run({cmd}, {tab}, {cwd})` runs any shell command in the same terminal, with
+the variables of |runner-commands|. If {tab} is true it opens a new tab, {cwd}
+is the directory where it starts. For example, in
+`after/ftplugin/python.lua`: >lua
+
+    vim.keymap.set('n', '<Leader>rT', function()
+        require('runner').run 'pytest "$file"'
+    end, { buffer = true, desc = 'Test file' })
+<
+ vim:tw=78:ts=8:ft=help:norl:
