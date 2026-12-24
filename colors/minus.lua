@@ -4,10 +4,16 @@
 -- bold for what acts, bold italic for what is defined, italic for what is given, regular for the data
 local p = {
     -- greys and glow of monoglow.nvim
-    bright = '#ffffff', fg = '#dddddd', dim = '#cccccc', faint = '#aaaaaa', comment = '#585858',
-    glow = '#1bfd9c', yellow = '#ffd84d',
-    red = '#f0413c', -- errors and git deletions
-    add = '#3fbf7f', trail = '#a8525a', -- git additions and trailing spaces
+    bright = '#ffffff',
+    fg = '#dddddd',
+    dim = '#cccccc',
+    faint = '#aaaaaa',
+    comment = '#585858',
+    glow = '#1bfd9c',
+    yellow = '#ffd84d',
+    red = '#f0413c',   -- errors and git deletions
+    add = '#3fbf7f',
+    trail = '#a8525a', -- git additions and trailing spaces
 }
 
 local cache = vim.fn.stdpath('cache') .. '/minus.luac'
@@ -33,8 +39,12 @@ package.loaded.minus = {
             }
         end
         return {
-            normal = mode(p.fg), insert = mode(p.glow), visual = mode(p.yellow),
-            replace = mode(p.bright), command = mode(p.dim), inactive = mode(p.faint),
+            normal = mode(p.fg),
+            insert = mode(p.glow),
+            visual = mode(p.yellow),
+            replace = mode(p.bright),
+            command = mode(p.dim),
+            inactive = mode(p.faint),
         }
     end or nil,
 }
@@ -162,7 +172,7 @@ local integrations = {
         ['@function.method.call'] = { fg = p.bright, bold = true },
         ['@function.builtin'] = { fg = p.bright, italic = true, nocombine = true }, -- not the bold of the calls
         ['@constructor'] = { link = 'Type' },
-        ['@constructor.lua'] = { fg = p.yellow }, -- the braces of a table
+        ['@constructor.lua'] = { fg = p.yellow },                                   -- the braces of a table
         ['@type.builtin'] = { fg = p.dim, bold = true, italic = true },
         ['@attribute'] = { link = '@function.builtin' },
         ['@attribute.builtin'] = { link = '@function.builtin' },
