@@ -129,7 +129,7 @@ autocmd('LspAttach', {
         if not client:supports_method('textDocument/willSaveWaitUntil')
             and client:supports_method('textDocument/formatting') then
             autocmd('BufWritePre', {
-                group = augroup 'lsp_format',
+                group = augroup('lsp_format' .. args.buf), -- one per buffer: `augroup` clears the group
                 buffer = args.buf,
                 callback = function()
                     vim.lsp.buf.format({ bufnr = args.buf, client_id = client.id, timeout_ms = 1000 })

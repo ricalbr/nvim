@@ -48,9 +48,8 @@ end)
 -- colorscheme
 vim.cmd.colorscheme('minus')
 
--- python provider: set early, before any require() that might trigger it
-vim.g.python3_host_prog = '/home/ricalbr/.pyenv/shims/python'
-vim.g.loaded_python3_provider = nil
+-- no plugin uses the python provider
+vim.g.loaded_python3_provider = 0
 
 require 'keymaps'
 require 'autocmd'

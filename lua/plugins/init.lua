@@ -5,7 +5,6 @@ vim.pack.add({
     { src = 'https://github.com/echasnovski/mini.nvim' },
     { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main' },
     { src = 'https://github.com/neovim/nvim-lspconfig' },
-    { src = 'https://github.com/mason-org/mason.nvim' },
     { src = 'https://github.com/saghen/blink.lib' },
     { src = 'https://github.com/saghen/blink.cmp' },
     { src = 'https://github.com/rafamadriz/friendly-snippets' },
@@ -42,14 +41,14 @@ end, { expr = true, desc = 'Expand the typed snippet, or indent' })
 require('todo-comments').setup()
 require 'plugins.oil'
 
--- LSP: mason first, it adds the servers to $PATH
-require('mason').setup()
+-- LSP: the servers are system packages, see README.md
 
 -- blink.cmp does not support `applyKind`: without this, pyright items have no documentation
 vim.lsp.config('*', {
     capabilities = { textDocument = { completion = { completionList = { applyKindSupport = false } } } },
 })
-vim.lsp.enable({ "lua_ls", "pyright", "ruff", "clangd", "tinymist" })
+vim.lsp.config('rust_analyzer', { settings = { ['rust-analyzer'] = { check = { command = 'clippy' } } } })
+vim.lsp.enable({ "lua_ls", "pyright", "ruff", "clangd", "tinymist", "rust_analyzer", "texlab" })
 
 -- diagnostics: only a marker in the sign column, `<Leader>k` shows the message
 vim.diagnostic.config {
