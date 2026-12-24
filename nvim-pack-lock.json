@@ -8,10 +8,6 @@
       "rev": "e53ebc7dbb1794c97788c85c7c6100c0403ff586",
       "src": "https://github.com/saghen/blink.lib"
     },
-    "code_runner.nvim": {
-      "rev": "ae11f6cb469ee5547cd0e076ecb41d74a7322cb8",
-      "src": "https://github.com/CRAG666/code_runner.nvim"
-    },
     "friendly-snippets": {
       "rev": "7a1c9f7897a4eb078b157a04c7af81e5869215b1",
       "src": "https://github.com/rafamadriz/friendly-snippets"

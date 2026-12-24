@@ -4,19 +4,11 @@
 vim.opt_local.linebreak = true
 vim.opt_local.formatoptions:remove({ 't' })
 
--- set compiler
-vim.opt_local.makeprg = "pdflatex"
+-- make program, run by <Leader>rb: same as the one in lua/runner.lua, with errors in quickfix
+vim.opt_local.makeprg = 'latexmk -pdf -cd -interaction=nonstopmode -file-line-error %:S'
 
--- keymaps
-local opts = { noremap = true, silent = true, buffer = true }
+-- keymaps: the global ones are in lua/keymaps.lua
+local function map(lhs, rhs, desc) vim.keymap.set('n', lhs, rhs, { buffer = true, desc = desc }) end
 
--- generate the document and open pdf
-vim.keymap.set('i', '<F7>', '<Esc><cmd>w <bar> make % <CR>', opts)
-vim.keymap.set('n', '<F7>', '<cmd>w <bar> make % <CR>', opts)
-
--- compilation using pdflatex (direct)
-vim.keymap.set('i', '<F8>', '<Esc><cmd>w <bar> !pdflatex % <CR>', opts)
-vim.keymap.set('n', '<F8>', '<cmd>w <bar> !pdflatex % <CR>', opts)
-
--- open document
-vim.keymap.set('n', '<Leader>o', ':! zathura %<.pdf & <CR><CR>', opts)
+-- open document (PDF)
+map('<Leader>o', '<Cmd>silent !zathura %:p:r:S.pdf >/dev/null 2>&1 &<CR>', 'Open PDF')

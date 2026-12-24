@@ -9,7 +9,6 @@ vim.pack.add({
     { src = 'https://github.com/saghen/blink.lib' },
     { src = 'https://github.com/saghen/blink.cmp' },
     { src = 'https://github.com/rafamadriz/friendly-snippets' },
-    { src = 'https://github.com/CRAG666/code_runner.nvim' },
     {src = 'https://github.com/folke/todo-comments.nvim'}
 })
 
@@ -42,14 +41,6 @@ end, { expr = true, desc = 'Expand the typed snippet, or indent' })
 
 require('todo-comments').setup()
 require 'plugins.oil'
-
--- code_runner
-require 'code_runner'.setup({
-    filetype = {
-        python = "python3 -u",
-        c = "cd $dir && gcc $fileName -o /tmp/$fileNameWithoutExt && /tmp/$fileNameWithoutExt",
-    },
-})
 
 -- LSP: mason first, it adds the servers to $PATH
 require('mason').setup()

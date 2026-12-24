@@ -4,24 +4,19 @@
 vim.opt_local.linebreak = true
 vim.opt_local.formatoptions:remove({ 't' })
 
--- set compiler
-vim.opt_local.makeprg = "typst compile"
+-- make program, run by <Leader>rb
+vim.opt_local.makeprg = 'typst compile %:S'
 
--- keymaps
-local opts = { noremap = true, silent = true, buffer = true }
+-- keymaps: the global ones are in lua/keymaps.lua
+local function map(lhs, rhs, desc) vim.keymap.set('n', lhs, rhs, { buffer = true, desc = desc }) end
 
--- compile document
-vim.keymap.set('i', '<F7>', '<Esc><cmd>w <bar> make % <CR>', opts)
-vim.keymap.set('n', '<F7>', '<cmd>w <bar> make % <CR>', opts)
-
--- compile with watch mode
-vim.keymap.set('i', '<F8>', '<Esc><cmd>w <bar> !typst watch % <CR>', opts)
-vim.keymap.set('n', '<F8>', '<cmd>w <bar> !typst watch % <CR>', opts)
+-- compile at every save, until <Leader>rc
+map('<Leader>rw', function() require('runner').run 'typst watch "$file"' end, 'Compile at every save')
 
 -- open document (PDF)
-vim.keymap.set('n', '<Leader>o', ':! zathura %<.pdf & <CR><CR>', opts)
+map('<Leader>o', '<Cmd>silent !zathura %:p:r:S.pdf >/dev/null 2>&1 &<CR>', 'Open PDF')
 
 -- typst LSP commands
-vim.keymap.set('n', '<Leader>tp', '<Cmd>ExportPdf<CR>', { buffer = true, desc = 'Export PDF' })
-vim.keymap.set('n', '<Leader>ts', '<Cmd>ExportSvg<CR>', { buffer = true, desc = 'Export SVG' })
-vim.keymap.set('n', '<Leader>th', '<Cmd>ExportHtml<CR>', { buffer = true, desc = 'Export HTML' })
+map('<Leader>tp', '<Cmd>ExportPdf<CR>', 'Export PDF')
+map('<Leader>ts', '<Cmd>ExportSvg<CR>', 'Export SVG')
+map('<Leader>th', '<Cmd>ExportHtml<CR>', 'Export HTML')

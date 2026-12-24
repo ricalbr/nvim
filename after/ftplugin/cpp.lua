@@ -5,23 +5,17 @@ vim.opt_local.fileformat = 'unix'
 vim.opt_local.foldlevel = 99
 vim.opt_local.commentstring = '//%s' -- avoid /*%s*/ commstring
 
-local opts = { noremap = true, silent = true, buffer = true }
+-- make program (compile with sanitizers), run by <Leader>rb
+vim.opt_local.makeprg =
+'g++ -std=c++17 -Wshadow -Wall -g -I include %:S -fsanitize=address -fsanitize=undefined -D_GLIBCXX_DEBUG -o %:r:S'
 
--- make program (compile with sanitizers)
-vim.opt_local.makeprg = 'g++ -std=c++17 -Wshadow -Wall -g -I include % -fsanitize=address -fsanitize=undefined -D_GLIBCXX_DEBUG -o %:r'
-vim.keymap.set('n', '<F6>', '<cmd>make<CR>', opts)
-vim.keymap.set('i', '<F6>', '<Esc><cmd>make<CR>', opts)
+-- keymaps: the global ones are in lua/keymaps.lua, $file, $dir and $stem in lua/runner.lua
+local function map(lhs, rhs, desc) vim.keymap.set('n', lhs, rhs, { buffer = true, desc = desc }) end
 
 -- compile with -O2 flag (optimized)
-vim.keymap.set('n', '<F7>', '<cmd>w <bar> !g++ -std=c++17 -Wshadow -Wall -O2 -Wno-unused-result -I include % -o %:r <CR>', opts)
-vim.keymap.set('i', '<F7>', '<Esc><cmd>w <bar> !g++ -std=c++17 -Wshadow -Wall -O2 -Wno-unused-result -I include % -o %:r <CR>', opts)
+map('<Leader>rB', function()
+    require('runner').run 'g++ -std=c++17 -Wshadow -Wall -O2 -Wno-unused-result -I include "$file" -o "$dir/$stem"'
+end, 'Compile with -O2')
 
--- execute
-vim.keymap.set('n', '<F8>', '<cmd>!./%:r<CR>', opts)
-vim.keymap.set('i', '<F8>', '<Esc><cmd>!./%:r<CR>', opts)
-
--- debugging
-vim.keymap.set('n', '<F9>', '<cmd>packadd termdebug <bar> Termdebug %:r<CR>', opts)
-
--- NB: to remove/change these mappings use :mapclear <buffer>
---     see also :h map-<buffer>
+-- execute what <Leader>rb or <Leader>rB compiled
+map('<Leader>rx', function() require('runner').run '"$dir/$stem"' end, 'Run the compiled program')

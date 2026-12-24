@@ -61,14 +61,20 @@ keymap('n', '<Leader>e', '<Cmd>Oil --float .<CR>', { desc = 'Open Oil on current
 keymap('n', '<Leader>q', function() vim.diagnostic.setqflist() end, { desc = 'Open diagnostic Quickfix list' })
 keymap('n', '<Leader>k', function() vim.diagnostic.open_float() end, { desc = 'Open diagnostic float' })
 
--- code_runner
-keymap('n', '<Leader>rr', '<Cmd>w | RunCode<CR>', { desc = 'Save and run code' })
-keymap('n', '<Leader>rf', '<Cmd>w | RunFile<CR>', { desc = 'Save and run current file' })
-keymap('n', '<Leader>rtf', '<Cmd>w | RunFile tab<CR>', { desc = 'Save and run current file on new tab' })
-keymap('n', '<Leader>rp', '<Cmd>w | RunProject<CR>', { desc = 'Save and run project' })
-keymap('n', '<Leader>rc', '<Cmd>RunClose<CR>', { desc = 'Close code runner window' })
-keymap('n', '<Leader>crf', '<Cmd>CRFiletype<CR>', { desc = 'Open CodeRunner filetype config' })
-keymap('n', '<Leader>crp', '<Cmd>CRProjects<CR>', { desc = 'Open CodeRunner project config' })
+-- run code, see runner.lua; all of them save the file first
+keymap('n', '<Leader>rr', function()
+    local runner = require 'runner'
+    if not runner.project() then runner.file() end
+end, { desc = 'Run project, or file if there is none' })
+keymap('n', '<Leader>rf', function() require('runner').file() end, { desc = 'Run file' })
+keymap('n', '<Leader>rtf', function() require('runner').file(true) end, { desc = 'Run file in a new tab' })
+keymap('n', '<Leader>rp', function()
+    if not require('runner').project() then vim.notify('No project found', vim.log.levels.WARN) end
+end, { desc = 'Run project' })
+keymap('n', '<Leader>rc', function() require('runner').close() end, { desc = 'Close runner and stop the program' })
+-- 'makeprg' is set for each filetype in after/ftplugin
+keymap('n', '<Leader>rb', '<Cmd>update <bar> make<CR>', { desc = 'Build with :make, errors in quickfix' })
+keymap('n', '<Leader>crf', function() vim.cmd.edit(vim.fn.stdpath 'config' .. '/lua/runner.lua') end, { desc = 'Edit the run commands' })
 
 -- remove plugins that are on disk but not in the config
 keymap('n', '<Leader>pc', function()
