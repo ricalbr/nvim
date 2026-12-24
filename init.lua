@@ -18,16 +18,18 @@ vim.o.smartindent = true
 vim.o.number = true
 vim.o.relativenumber = true
 vim.o.termguicolors = true
-vim.opt.guicursor:append('n-v-c-sm-i-ci-ve-r-cr-o:Cursor') -- color from the colorscheme
 vim.o.winborder = 'rounded'
 vim.o.signcolumn = 'yes'
 vim.o.inccommand = 'split'
 vim.o.pumheight = 10
 vim.o.scrolloff = 10
+vim.o.foldnestmax = 1
+vim.o.foldminlines = 5
 vim.o.confirm = true
 vim.o.wildmode = 'noinsert:full'
 vim.o.wildoptions = 'pum,fuzzy'
 vim.o.completeopt = 'menu,popup,fuzzy,noinsert'
+vim.opt.guicursor:append('n-v-c-sm-i-ci-ve-r-cr-o:Cursor') -- color from the colorscheme
 
 -- the clipboard provider is slow to load, set it up after startup
 vim.schedule(function()
