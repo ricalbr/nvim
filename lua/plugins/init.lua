@@ -69,6 +69,20 @@ vim.diagnostic.config {
     },
 }
 
+-- paths inside quotes, from the working directory: "data/file.csv"
+-- the `path` source handles the ones starting with `/`, `~/`, `./` and `../`
+local function complete_path(findstart, base)
+    if findstart == 1 then
+        local before = vim.api.nvim_get_current_line():sub(1, vim.api.nvim_win_get_cursor(0)[2])
+        local path = before:match([[["']([^"']*)$]])
+        if not path or path:match('^[/~.$]') or before:match('^%s*#%s*include') then return -3 end
+        return #before - #path
+    end
+    return vim.tbl_map(function(path)
+        return { word = path, abbr = path:match('[^/]+/?$') }
+    end, vim.fn.getcompletion(base, 'file'))
+end
+
 -- blink.cmp (lazy on first insert mode)
 vim.api.nvim_create_autocmd('InsertEnter', {
     once = true,
@@ -96,7 +110,35 @@ vim.api.nvim_create_autocmd('InsertEnter', {
             snippets = { preset = 'mini_snippets' }, -- same placeholder keys for all the snippets
             completion = {
                 documentation = { auto_show = false, window = { border = 'rounded' } },
-                menu = { border = 'rounded' },
+                menu = {
+                    border = 'rounded',
+                    draw = { columns = { { 'kind_icon' }, { 'label', 'label_description', gap = 1 }, { 'kind' } } },
+                },
+            },
+            sources = {
+                default = { 'lsp', 'path', 'quoted_path', 'snippets', 'buffer' },
+                providers = {
+                    quoted_path = {
+                        module = 'blink.cmp.sources.complete_func',
+                        score_offset = 3,
+                        opts = { complete_func = function() return complete_path end },
+                        override = { get_trigger_characters = function() return { '/' } end },
+                        transform_items = function(_, items)
+                            local kind = vim.lsp.protocol.CompletionItemKind
+                            for _, item in ipairs(items) do
+                                item.kind = vim.endswith(item.label, '/') and kind.Folder or kind.File
+                            end
+                            return items
+                        end,
+                    },
+                    -- no snippets for members (`.`, `::`, `->`), paths and strings
+                    snippets = {
+                        should_show_items = function(ctx)
+                            local col = ctx.bounds.start_col - 1
+                            return not ctx.line:sub(col, col):match('[.:>/"\']')
+                        end,
+                    },
+                },
             },
             signature = { enabled = true, trigger = { enabled = false }, window = { border = 'rounded' } },
             cmdline = { enabled = false }, -- use the built-in one, see find.lua

@@ -10,6 +10,11 @@ return {
         'configure.ac',
         '.git',
     },
+    -- without a compilation database, look for headers in the project `include` directory
+    before_init = function(params, config)
+        local root = config.root_dir or vim.fn.getcwd()
+        params.initializationOptions = { fallbackFlags = { '-I' .. root .. '/include' } }
+    end,
     settings = {
         clangd = {
             InlayHints = {
@@ -21,4 +26,3 @@ return {
         },
     },
 }
-
