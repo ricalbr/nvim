@@ -4,8 +4,14 @@ USAGE                                                                  *minus*
 >lua
     vim.cmd.colorscheme('minus')
 <
-It needs a dark terminal with true colors ('termguicolors'). The background is
+It needs a terminal with true colors ('termguicolors'). The background is
 always the one of the terminal.
+
+There are a dark and a light version, chosen by 'background'. Neovim sets it
+from the color of the terminal, if the terminal supports it. To force one: >lua
+    vim.o.background = 'light'
+<
+Do it only on a terminal with that background, because the theme draws none.
 
 The cursor has the color of the theme only if 'guicursor' names its group: >lua
     vim.opt.guicursor:append('n-v-c-sm-i-ci-ve-r-cr-o:Cursor')
@@ -20,7 +26,16 @@ All the integrations are enabled, set one to `false` to disable it: >lua
 <
     treesitter        lsp             blink           mini
     mini_trailspace   gitsigns        telescope       nvim_tree
-    lualine
+    lualine           syntax          barbar          beacon
+    bqf               bufferline      cmp             coc
+    dap_ui            dashboard       fzf_lua         helpview
+    hop               hydra           indent_blankline
+    lazy              leap            lspsaga         markview
+    mason             neo_tree        neogit          noice
+    notify            outline         pounce          rainbow_delimiters
+    render_markdown   sneak           trouble         which_key
+
+`syntax` is for gitcommit, diff and markdown without treesitter.
 
                                                                  *minus.setup()*
 The same with a function, which replaces |g:minus| and reloads the colorscheme.
@@ -38,7 +53,8 @@ LUALINE                                                        *minus-lualine*
 <
 CACHE                                            *minus-cache* *:MinusCompile*
 
-The highlights are compiled to `stdpath("cache")/minus.luac`. The cache is
-rebuilt when the options or `colors/minus.lua` change, or by |:MinusCompile|.
+The highlights are compiled to `stdpath("cache")/minus-dark.luac` and
+`minus-light.luac`. The cache is rebuilt when the options or
+`colors/minus.lua` change, or by |:MinusCompile|.
 
  vim:tw=78:ts=8:ft=help:norl:
