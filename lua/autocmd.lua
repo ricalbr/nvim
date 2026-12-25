@@ -75,26 +75,17 @@ autocmd({ 'BufWinEnter' }, {
 })
 
 -- set 'spelllang' from the most common words at the beginning of the file, both languages if unsure
-local common_words = {
-    en = ' the and of to is are that for with this ',
-    it = ' il di che e la per non una sono con del è ',
-}
 local function detect_language(buf)
-    local count = { en = 0, it = 0 }
     local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, 200, false), ' '):lower()
-    for word in text:gmatch '[^%s%p]+' do
-        for lang, words in pairs(common_words) do
-            if words:find(' ' .. word .. ' ', 1, true) then count[lang] = count[lang] + 1 end
+    local function count(words)
+        local n = 0
+        for _, word in ipairs(words) do
+            n = n + select(2, text:gsub('%f[%w]' .. word .. '%f[%W]', ''))
         end
+        return n
     end
-    local lang = count.en == count.it and 'en,it' or count.en > count.it and 'en' or 'it'
-    if vim.bo[buf].spelllang == lang then return end
-    vim.bo[buf].spelllang = lang
-    if lang == 'it' then -- the grammar is checked only in English
-        for _, client in ipairs(vim.lsp.get_clients { bufnr = buf, name = 'ltex_plus' }) do
-            vim.lsp.buf_detach_client(buf, client.id)
-        end
-    end
+    local en, it = count { 'the', 'and', 'of', 'to', 'is', 'are', 'that' }, count { 'il', 'di', 'che', 'e', 'la', 'per', 'una' }
+    vim.bo[buf].spelllang = en == it and 'en,it' or en > it and 'en' or 'it'
 end
 
 -- enable spell checking for certain file types

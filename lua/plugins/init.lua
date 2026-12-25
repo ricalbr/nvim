@@ -47,8 +47,7 @@ vim.lsp.config('*', {
     capabilities = { textDocument = { completion = { completionList = { applyKindSupport = false } } } },
 })
 vim.lsp.config('rust_analyzer', { settings = { ['rust-analyzer'] = { check = { command = 'clippy' } } } })
-vim.lsp.enable({ "lua_ls", "pyright", "ruff", "clangd", "tinymist", "rust_analyzer", "texlab" })
-if vim.fn.executable 'ltex-ls-plus' == 1 then vim.lsp.enable 'ltex_plus' end
+vim.lsp.enable({ "lua_ls", "pyright", "ruff", "clangd", "tinymist", "rust_analyzer", "texlab", "harper_ls" })
 
 -- diagnostics: only a marker in the sign column, `<Leader>k` shows the message
 vim.diagnostic.config {
