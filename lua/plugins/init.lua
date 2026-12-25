@@ -8,13 +8,12 @@ vim.pack.add({
     { src = 'https://github.com/saghen/blink.lib' },
     { src = 'https://github.com/saghen/blink.cmp' },
     { src = 'https://github.com/rafamadriz/friendly-snippets' },
-    {src = 'https://github.com/folke/todo-comments.nvim'}
+    { src = 'https://github.com/folke/todo-comments.nvim' }
 })
 
 -- mini.nvim (load only used modules)
 -- `an`/`in` are left to the built-in incremental selection
 require('mini.ai').setup { mappings = { around_next = 'aa', inside_next = 'ii' } }
-require('mini.align').setup()
 require('mini.jump').setup()
 require('mini.pairs').setup()
 require('mini.trailspace').setup()

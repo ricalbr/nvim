@@ -71,7 +71,7 @@ keymap('n', '<Leader>rtf', function() require('runner').file(true) end, { desc =
 keymap('n', '<Leader>rp', function()
     if not require('runner').project() then vim.notify('No project found', vim.log.levels.WARN) end
 end, { desc = 'Run project' })
-keymap('n', '<Leader>rc', function() require('runner').close() end, { desc = 'Close runner and stop the program' })
+keymap('n', '<Leader>rc', function() require('runner').close() end, { desc = '[R]unner [c]lose: stop the program or the watch' })
 -- 'makeprg' is set for each filetype in after/ftplugin
 keymap('n', '<Leader>rb', '<Cmd>update <bar> make<CR>', { desc = 'Build with :make, errors in quickfix' })
 keymap('n', '<Leader>crf', function() vim.cmd.edit(vim.fn.stdpath 'config' .. '/lua/runner.lua') end, { desc = 'Edit the run commands' })

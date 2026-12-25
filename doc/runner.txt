@@ -28,9 +28,14 @@ C++
     <Leader>rx      run the program compiled by one of the two
     <Leader>rd      debug it with |Termdebug| (needs gdb)
 
-LaTeX and Typst: to run a document means to compile it
+LaTeX, Typst and Markdown: to run a document means to compile it to PDF
+    <Leader>rw      [r]unner [w]atch: open the PDF and compile at every save,
+                    until `<Leader>rc` ([r]unner [c]lose), which also closes
+                    the PDF
     <Leader>o       open the PDF in zathura, which reloads it when it changes
-    <Leader>rw      compile at every save, until `<Leader>rc` (only Typst)
+
+The PDF is next to the document, with the same name. For LaTeX, start the
+watch from the main file. Markdown needs pandoc and typst.
 
 LANGUAGES                                                    *runner-commands*
 
@@ -74,4 +79,8 @@ is the directory where it starts. For example, in
         require('runner').run 'pytest "$file"'
     end, { buffer = true, desc = 'Test file' })
 <
+                                                              *runner.watch()*
+`watch({cmd})` is for commands that compile to PDF at every save: it also
+opens `$dir/$stem.pdf` in zathura, and leaves the cursor in the document.
+
  vim:tw=78:ts=8:ft=help:norl:

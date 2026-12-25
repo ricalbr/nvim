@@ -20,6 +20,8 @@ M.commands = {
     -- latexmk repeats pdflatex and bibtex as needed; -cd: write the output next to the file
     tex = 'latexmk -pdf -cd -interaction=nonstopmode -file-line-error "$file"',
     typst = 'typst compile "$file"',
+    -- the typst engine is faster than pdflatex, but pandoc needs an explicit font for it
+    markdown = 'cd "$dir" && pandoc "$file" -o "$stem.pdf" --pdf-engine=typst -V mainfont="Libertinus Serif"',
 }
 M.commands.plaintex = M.commands.tex -- filetype of the .tex files without \documentclass
 
@@ -53,6 +55,13 @@ function M.run(cmd, tab, cwd)
     vim.bo[buf].buflisted = false
     vim.fn.jobstart(cmd, { term = true, cwd = cwd, env = env })
     vim.cmd 'normal! G' -- with the cursor on the last line, the window follows the output
+end
+
+-- run a command that compiles to PDF at every save, and go back to the document
+-- zathura opens as soon as there is a PDF, and M.close() closes it too
+function M.watch(cmd)
+    M.run('{ until [ -e "$dir/$stem.pdf" ]; do sleep 0.2; done; exec zathura "$dir/$stem.pdf"; } >/dev/null 2>&1 &\n' .. cmd)
+    vim.cmd.wincmd 'p'
 end
 
 -- run the current file
