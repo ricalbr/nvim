@@ -20,8 +20,9 @@ M.commands = {
     -- latexmk repeats pdflatex and bibtex as needed; -cd: write the output next to the file
     tex = 'latexmk -pdf -cd -interaction=nonstopmode -file-line-error "$file"',
     typst = 'typst compile "$file"',
-    -- the typst engine is faster than pdflatex, but pandoc needs an explicit font for it
-    markdown = 'cd "$dir" && pandoc "$file" -o "$stem.pdf" --pdf-engine=typst -V mainfont="Libertinus Serif"',
+    -- GitHub flavour (gfm) and look (pandoc/github.lua); typst is faster than pdflatex
+    markdown = 'cd "$dir" && pandoc -f gfm "$file" -o "$stem.pdf" --pdf-engine=typst -L "'
+        .. vim.fn.stdpath 'config' .. '/pandoc/github.lua"',
 }
 M.commands.plaintex = M.commands.tex -- filetype of the .tex files without \documentclass
 

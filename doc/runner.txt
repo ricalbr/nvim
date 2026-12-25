@@ -35,7 +35,8 @@ LaTeX, Typst and Markdown: to run a document means to compile it to PDF
     <Leader>o       open the PDF in zathura, which reloads it when it changes
 
 The PDF is next to the document, with the same name. For LaTeX, start the
-watch from the main file. Markdown needs pandoc and typst.
+watch from the main file. Markdown needs pandoc and typst: it is read as
+GitHub flavoured, and `pandoc/github.lua` gives the PDF the look of GitHub.
 
 LANGUAGES                                                    *runner-commands*
 
