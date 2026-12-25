@@ -29,6 +29,8 @@ vim.o.confirm = true
 vim.o.wildmode = 'noinsert:full'
 vim.o.wildoptions = 'pum,fuzzy'
 vim.o.completeopt = 'menu,popup,fuzzy,noinsert'
+vim.o.spellsuggest = 'fast,10' -- the default also ranks by sound, bad when the first letter is wrong
+vim.o.spellfile = vim.fn.stdpath 'config' .. '/spell/words.utf-8.add' -- shared by all the languages
 vim.opt.guicursor:append('n-v-c-sm-i-ci-ve-r-cr-o:Cursor') -- color from the colorscheme
 
 -- the clipboard provider is slow to load, set it up after startup

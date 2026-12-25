@@ -74,12 +74,43 @@ autocmd({ 'BufWinEnter' }, {
     end,
 })
 
+-- set 'spelllang' from the most common words at the beginning of the file, both languages if unsure
+local common_words = {
+    en = ' the and of to is are that for with this ',
+    it = ' il di che e la per non una sono con del è ',
+}
+local function detect_language(buf)
+    local count = { en = 0, it = 0 }
+    local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, 200, false), ' '):lower()
+    for word in text:gmatch '[^%s%p]+' do
+        for lang, words in pairs(common_words) do
+            if words:find(' ' .. word .. ' ', 1, true) then count[lang] = count[lang] + 1 end
+        end
+    end
+    local lang = count.en == count.it and 'en,it' or count.en > count.it and 'en' or 'it'
+    if vim.bo[buf].spelllang == lang then return end
+    vim.bo[buf].spelllang = lang
+    if lang == 'it' then -- the grammar is checked only in English
+        for _, client in ipairs(vim.lsp.get_clients { bufnr = buf, name = 'ltex_plus' }) do
+            vim.lsp.buf_detach_client(buf, client.id)
+        end
+    end
+end
+
 -- enable spell checking for certain file types
 autocmd('FileType', {
     group = augroup 'wrap_spell',
     pattern = { 'text', 'tex', 'plaintex', 'typst', 'gitcommit', 'markdown' },
     callback = function(event)
         vim.opt_local.wrap = true
+        if event.match ~= 'gitcommit' then
+            detect_language(event.buf)
+            autocmd('BufWritePost', {
+                group = augroup('spelllang' .. event.buf),
+                buffer = event.buf,
+                callback = function() detect_language(event.buf) end,
+            })
+        end
         -- loading the dictionaries is slow: do it after the text is drawn
         local win = vim.api.nvim_get_current_win()
         vim.schedule(function()

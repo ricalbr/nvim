@@ -48,6 +48,7 @@ vim.lsp.config('*', {
 })
 vim.lsp.config('rust_analyzer', { settings = { ['rust-analyzer'] = { check = { command = 'clippy' } } } })
 vim.lsp.enable({ "lua_ls", "pyright", "ruff", "clangd", "tinymist", "rust_analyzer", "texlab" })
+if vim.fn.executable 'ltex-ls-plus' == 1 then vim.lsp.enable 'ltex_plus' end
 
 -- diagnostics: only a marker in the sign column, `<Leader>k` shows the message
 vim.diagnostic.config {
@@ -98,6 +99,10 @@ vim.api.nvim_create_autocmd('InsertEnter', {
             appearance = { nerd_font_variant = 'mono' },
             snippets = { preset = 'mini_snippets' }, -- same placeholder keys for all the snippets
             completion = {
+                -- prose: <CR> is a new line, unless an item was selected with <Tab>
+                list = { selection = { preselect = function()
+                    return not vim.list_contains({ 'text', 'markdown', 'tex', 'plaintex', 'typst', 'gitcommit' }, vim.bo.filetype)
+                end } },
                 documentation = { auto_show = false, window = { border = 'rounded' } },
                 menu = {
                     border = 'rounded',

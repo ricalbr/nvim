@@ -21,6 +21,7 @@ keymap('n', '<Leader>sc', '1z=', { desc = 'Correct word with the first suggestio
 keymap('n', '<Leader>sr', '<Cmd>spellrepall<CR>', { desc = 'Repeat the last correction in the whole buffer' })
 -- `normal!` inside `pcall`: without mistakes nothing changes, and typing goes on in Insert mode
 keymap('i', '<C-l>', [[<C-g>u<Esc><Cmd>lua pcall(vim.cmd, 'normal! [s1z=')<CR>`]a<C-g>u]], { silent = true, desc = 'Correct the last mistake' })
+keymap('i', '<M-a>', [[<Esc><Cmd>lua pcall(vim.cmd, 'normal! [szg')<CR>gi]], { silent = true, desc = 'Add the last mistake to the dictionary' })
 
 -- editing
 keymap('n', 'J', 'mzJ`z', { desc = 'Join lines keeping the cursor position' })

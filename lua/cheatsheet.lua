@@ -23,6 +23,7 @@ local sections = {
     { 'Spelling',
         { 'n',   '<Leader>ss',      'Toggle spell checking' },
         { 'i',   '<C-l>',           'Correct the last mistake and keep typing' },
+        { 'i',   '<M-a>',           'Add the last mistake to the dictionary' },
         { 'n',   '<Leader>sc',      'Correct word with the first suggestion' },
         { 'n',   '<Leader>sr',      'Repeat the last correction in the whole buffer' },
         { 'n',   '[s / ]s',         'Prev / next mistake' },

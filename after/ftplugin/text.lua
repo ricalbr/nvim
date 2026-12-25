@@ -1,7 +1,5 @@
 -- text files
 
-vim.opt_local.spelllang = { "en", "it" }
-
 vim.opt_local.linebreak = true
 vim.opt_local.breakindent = true
 vim.opt_local.showbreak = "↳ "
