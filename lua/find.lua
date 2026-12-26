@@ -34,29 +34,27 @@ local function class_of(node)
     if owner then return vim.treesitter.get_node_text(owner, 0), owner:start() + 1 end
 end
 
--- functions of the current file grouped by class, as items of the command line menu
----@return { word: string, abbr: string, menu: string, line: integer, class: string, title: boolean? }[]
-local function functions()
+-- functions, methods and attributes of the current file, grouped by class; only the classes for `:Class`
+---@return { name: string, kind: string, line: integer, row: integer, class: string }[]
+local function functions(cmd)
     local parser = vim.treesitter.get_parser(0, nil, { error = false })
     local query = parser and vim.treesitter.query.get(parser:lang(), 'locals')
     if not parser or not query then return {} end
 
-    local icon = MiniIcons and MiniIcons.get('lsp', 'class') .. ' ' or '' -- loaded after the first screen
     local groups = { {} } -- functions without a class come first
     local by_class = { [''] = groups[1] }
-    local function add(class, line, name, abbr)
-        local item = { word = name .. ':' .. line, abbr = abbr, menu = tostring(line), line = line, class = class }
-        table.insert(by_class[class], item)
-        return item
+    local function add(class, line, name, kind)
+        table.insert(by_class[class], { name = name, kind = kind, line = line, class = class })
     end
     local function add_class(class, line)
         if by_class[class] then return end
         by_class[class] = {}
         table.insert(groups, by_class[class])
-        add(class, line, class, icon .. class).title = true
+        add(class, line, class, 'class')
     end
 
     local last -- a method can be captured twice: keep the first name of each line
+    local fields = {} -- an attribute can be assigned many times: keep the first one
     for id, node in query:iter_captures(parser:parse()[1]:root(), 0) do
         local kind, line = query.captures[id], node:start() + 1
         if line ~= last and (kind == 'local.definition.function' or kind == 'local.definition.method') then
@@ -66,7 +64,16 @@ local function functions()
             local scope, method = name:match('^(.+)::([^:]+)$') -- c++ methods defined outside of the class
             if scope then class, name = scope:gsub('<.*', ''):match('[^:]+$') or scope, method end
             if class then add_class(class, class_line or line) end -- without the definition, go to the first function
-            add(class or '', line, name, class and '  ' .. name or name)
+            add(class or '', line, name, class and 'method' or 'function')
+        elseif kind == 'local.definition.field' then
+            local name, class, class_line = vim.treesitter.get_node_text(node, 0), class_of(node)
+            local object = node:parent():field('object')[1] -- python: only `self.name`, not `other.name`
+            local own = not object or vim.treesitter.get_node_text(object, 0) == 'self'
+            if class and own and not fields[class .. '.' .. name] then
+                fields[class .. '.' .. name] = true
+                add_class(class, class_line)
+                add(class, line, name, 'field')
+            end
         elseif kind == 'local.definition.type' then
             local parent = node:parent()
             -- without a body it is only a use of the class, or a declaration
@@ -75,94 +82,143 @@ local function functions()
             end
         end
     end
-    return vim.iter(groups):flatten():totable()
+    local items = vim.iter(groups):flatten():totable()
+    if cmd == 'Class' then items = vim.tbl_filter(function(item) return item.kind == 'class' end, items) end
+    for row, item in ipairs(items) do item.row = row end
+    return items
 end
 
--- all the functions grouped by class, or the functions and classes that match `text`, best first
-local function match_functions(text)
-    local items = functions()
+local function best_match(items, text) return vim.fn.matchfuzzy(items, text, { key = 'name' })[1] end
+
+-- the items that match `text`, in the order of the map, each one under its class
+local function filter(items, text)
     if text == '' then return items end
-    for _, item in ipairs(items) do
-        if not item.title then item.abbr, item.menu = vim.trim(item.abbr), item.menu .. '  ' .. item.class end
+    local rows, classes = {}, {}
+    for _, item in ipairs(vim.fn.matchfuzzy(items, text, { key = 'name' })) do
+        rows[item.row], classes[item.class] = true, true
     end
-    return vim.fn.matchfuzzy(items, text, { key = 'word' })
+    return vim.tbl_filter(function(item)
+        return rows[item.row] or (item.kind == 'class' and classes[item.class])
+    end, items)
 end
 
 local function jump(line) vim.cmd('normal! ' .. line .. 'G^zvzz') end
 
--- the argument is `name:line`, or a part of the name
-vim.api.nvim_create_user_command('Func', function(cmd)
-    local match = match_functions(cmd.args)[1]
-    local line = cmd.args:match(':(%d+)$') or (match and match.line)
-    if not line then return vim.notify('No function found', vim.log.levels.WARN) end
-    jump(line)
-end, { nargs = 1, complete = match_functions, desc = 'Go to a function or class of the current file' })
+local titles = { Func = ' Functions ', Class = ' Classes ' } -- commands that open the map
+local map = { win = -1, items = {} } -- floating window with the functions of the current file
 
--- toggle a floating window with the functions of the current file, grouped by class
-function M.outline()
-    local items = functions()
-    if #items == 0 then return vim.notify('No function found', vim.log.levels.WARN) end
+local function map_focused() return vim.api.nvim_get_current_win() == map.win end
 
-    local rows, width = {}, 30
+local function close_map()
+    if vim.api.nvim_win_is_valid(map.win) then vim.api.nvim_win_close(map.win, true) end
+end
+
+local function map_row(item)
+    return (item.kind == 'method' or item.kind == 'field') and '   ' .. item.name or ' ' .. item.name
+end
+
+local function map_height(items) return math.max(1, math.min(#items, vim.o.lines - 6)) end
+
+-- write the items in the map, and select the one with the given `row`
+local function draw_map(buf, items, selected)
+    vim.bo[buf].modifiable = true
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.tbl_map(map_row, items))
+    vim.bo[buf].modifiable = false
+    local ns = vim.api.nvim_create_namespace('map')
+    vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
+    for row, item in ipairs(items) do
+        local icon, color = '', nil
+        if MiniIcons then icon, color = MiniIcons.get('lsp', item.kind) end -- loaded after the first screen
+        vim.api.nvim_buf_set_extmark(buf, ns, row - 1, 0, {
+            end_col = #map_row(item),
+            hl_group = item.kind == 'class' and '@markup.strong' or nil,
+            virt_text = { { item.line .. ' ', 'Comment' }, { icon .. ' ', color } },
+            virt_text_pos = 'right_align',
+            hl_mode = 'combine', -- keep the background of the selection
+        })
+        if item.row == selected then vim.api.nvim_win_set_cursor(map.win, { row, 0 }) end
+    end
+    vim.wo[map.win].cursorline = #items > 0
+end
+
+-- open the map on the function under the cursor
+local function open_map(cmd, focus)
+    local items = functions(cmd)
+    if #items == 0 then return false end
+
+    local width = 30
     local cursor, current, nearest = vim.fn.line('.'), 1, 0
     for row, item in ipairs(items) do
-        rows[row] = ' ' .. (item.title and item.class or item.abbr) -- the title color is enough here
-        width = math.max(width, vim.fn.strdisplaywidth(rows[row]) + #item.menu + 3)
+        width = math.max(width, vim.fn.strdisplaywidth(map_row(item)) + #tostring(item.line) + 6)
         if item.line <= cursor and item.line >= nearest then current, nearest = row, item.line end
     end
     width = math.min(width, vim.o.columns - 4)
 
     local buf = vim.api.nvim_create_buf(false, true)
-    vim.api.nvim_buf_set_lines(buf, 0, -1, false, rows)
-    local ns = vim.api.nvim_create_namespace('outline')
-    for row, item in ipairs(items) do
-        vim.api.nvim_buf_set_extmark(buf, ns, row - 1, 0, {
-            line_hl_group = item.title and 'Title' or nil,
-            virt_text = { { item.menu .. ' ', 'Comment' } },
-            virt_text_pos = 'right_align',
-        })
-    end
-    vim.bo[buf].modifiable = false
     vim.bo[buf].bufhidden = 'wipe'
-    local win = vim.api.nvim_open_win(buf, true, {
+    map.cmd, map.items, map.current = cmd, items, current
+    map.win = vim.api.nvim_open_win(buf, focus, {
         relative = 'editor',
         width = width,
-        height = math.min(#rows, vim.o.lines - 6),
+        height = map_height(items),
         row = 1,
         col = math.floor((vim.o.columns - width) / 2),
         style = 'minimal',
-        title = ' Functions ',
+        title = titles[cmd],
         title_pos = 'center',
     })
-    vim.wo[win].wrap = false
-    vim.wo[win].cursorline = true
-    vim.api.nvim_win_set_cursor(win, { current, 0 })
+    vim.wo[map.win].wrap = false
+    vim.wo[map.win].winhighlight = 'CursorLine:CursorLineNr' -- the selection glows as the current line number
+    draw_map(buf, items, current)
+    if not focus then return true end
 
-    local function close()
-        if vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_close(win, true) end
-    end
-    for _, key in ipairs { 'q', '<Esc>', '<Leader>m' } do
-        vim.keymap.set('n', key, close, { buffer = buf, nowait = true })
+    for _, key in ipairs { 'q', '<Esc>' } do
+        vim.keymap.set('n', key, close_map, { buffer = buf, nowait = true })
     end
     vim.keymap.set('n', '<CR>', function()
         local line = items[vim.fn.line('.')].line
-        close()
+        close_map()
         jump(line)
     end, { buffer = buf })
-    vim.api.nvim_create_autocmd('WinLeave', { buffer = buf, once = true, callback = close })
+    vim.api.nvim_create_autocmd('WinLeave', { buffer = buf, once = true, callback = close_map })
+    return true
 end
 
--- `find` or `Func`, if it is the command being typed
-local function finder()
-    local cmd = vim.fn.getcmdline():match('^(%a+) ')
-    return (cmd == 'find' or cmd == 'Func') and cmd
+-- `:Func name` goes to the best match, `:Func` toggles the map; `:Class` does the same with the classes
+for name in pairs(titles) do
+    vim.api.nvim_create_user_command(name, function(cmd)
+        local toggle_off = map_focused() and map.cmd == name
+        close_map()
+        if cmd.args == '' then
+            if toggle_off or open_map(name, true) then return end
+        else
+            local match = best_match(functions(name), cmd.args)
+            if match then return jump(match.line) end
+        end
+        vim.notify('Nothing found', vim.log.levels.WARN)
+    end, { nargs = '?', desc = 'Go to a match in the current file, or toggle the map' })
+end
+
+-- while typing `:Func name` or `:Class name`, show only the matches in the map, with the best one selected
+local function preview_map()
+    if map_focused() then return end
+    local cmd, text = vim.fn.getcmdline():match('^(%a+)%s+(.*)$')
+    if not titles[cmd] or cmd ~= map.cmd then close_map() end
+    if not titles[cmd] then return end
+    if not vim.api.nvim_win_is_valid(map.win) and not open_map(cmd, false) then return end
+    local items = filter(map.items, text)
+    local best = text ~= '' and best_match(items, text)
+    vim.api.nvim_win_set_config(map.win, { height = map_height(items) })
+    draw_map(vim.api.nvim_win_get_buf(map.win), items, best and best.row or map.current)
+    vim.cmd.redraw()
 end
 
 -- show the matches while typing
 vim.api.nvim_create_autocmd('CmdlineChanged', {
     pattern = ':',
     callback = function()
-        if finder() then vim.fn.wildtrigger() end
+        if vim.startswith(vim.fn.getcmdline(), 'find ') then vim.fn.wildtrigger() end
+        preview_map()
     end,
 })
 
@@ -172,14 +228,19 @@ vim.api.nvim_create_autocmd('CmdlineLeavePre', {
     callback = function()
         local info = vim.fn.cmdcomplete_info()
         local match = info.pum_visible == 1 and info.matches[info.selected + 1]
-        local cmd = finder()
-        if vim.v.char == '\r' and match and cmd then
-            vim.fn.setcmdline(cmd .. ' ' .. (cmd == 'find' and vim.fn.fnameescape(match) or match))
+        if vim.v.char == '\r' and match and vim.startswith(vim.fn.getcmdline(), 'find ') then
+            vim.fn.setcmdline('find ' .. vim.fn.fnameescape(match))
         end
     end,
 })
 
-vim.api.nvim_create_autocmd('CmdlineLeave', { pattern = ':', callback = function() M.all = false end })
+vim.api.nvim_create_autocmd('CmdlineLeave', {
+    pattern = ':',
+    callback = function()
+        M.all = false
+        if not map_focused() then close_map() end
+    end,
+})
 
 -- grep
 local function grep(pattern)

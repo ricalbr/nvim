@@ -17,7 +17,7 @@ end
 
 -- spelling
 keymap('n', '<Leader>ss', '<Cmd>set spell!<CR>', { desc = 'Toggle spell checking' })
-keymap('n', '<Leader>sc', '1z=', { desc = 'Correct word with the first suggestion' })
+keymap('n', '<Leader>s=', '1z=', { desc = 'Correct word with the first suggestion' })
 keymap('n', '<Leader>sr', '<Cmd>spellrepall<CR>', { desc = 'Repeat the last correction in the whole buffer' })
 -- `normal!` inside `pcall`: without mistakes nothing changes, and typing goes on in Insert mode
 keymap('i', '<C-l>', [[<C-g>u<Esc><Cmd>lua pcall(vim.cmd, 'normal! [s1z=')<CR>`]a<C-g>u]], { silent = true, desc = 'Correct the last mistake' })
@@ -54,8 +54,8 @@ keymap('x', 'gp', '"+P', { desc = 'Paste from system clipboard' })
 -- find files, functions and text
 keymap('n', '<Leader>sf', ':find ', { desc = 'Find files' })
 keymap('n', '<Leader>sF', '<Cmd>lua require("find").all = true<CR>:find ', { desc = 'Find all files, also hidden and git-ignored' })
-keymap('n', '<Leader>sm', ':Func ', { desc = 'Find function, method or class in the file' })
-keymap('n', '<Leader>m', function() require('find').outline() end, { desc = 'Toggle the map of the functions' })
+keymap('n', '<Leader>sm', ':Func ', { desc = 'Find function, method or class, <CR> keeps the map open' })
+keymap('n', '<Leader>sc', ':Class ', { desc = 'Find class, <CR> keeps the map open' })
 keymap('n', '<Leader>sg', function() require('find').grep() end, { desc = 'Grep' })
 keymap({ 'n', 'v' }, '<Leader>sw', function() require('find').grep_word() end, { desc = 'Grep word under cursor' })
 keymap('n', '<Leader>e', '<Cmd>Oil --float .<CR>', { desc = 'Open Oil on current working directory' })
