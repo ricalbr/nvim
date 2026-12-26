@@ -1,1 +1,4 @@
+# Markdown: ignore everything except README.md
+*.md
+!README.md
 README.pdf
