@@ -114,7 +114,7 @@ local groups = {
     CurSearch = { fg = p.yellow, bold = true, reverse = true },
     IncSearch = { link = 'CurSearch' },
     Substitute = { link = 'CurSearch' },
-    MatchParen = { fg = p.yellow, bold = true, reverse = true }, -- the brackets are yellow too
+    MatchParen = { fg = p.yellow, bold = true }, -- the other brackets are yellow, not bold
     QuickFixLine = { fg = p.yellow, bold = true },
     Directory = { fg = p.glow, bold = true },
     Title = { fg = p.bright, bold = true },
