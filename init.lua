@@ -7,9 +7,6 @@ vim.loader.enable()
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
--- filetypes of prose: spell checking, grammar and completion depend on it
-vim.g.prose = { 'text', 'markdown', 'tex', 'plaintex', 'typst', 'gitcommit' }
-
 -- general options
 vim.o.undofile = true
 vim.o.mouse = 'a'
@@ -32,10 +29,13 @@ vim.o.confirm = true
 vim.o.wildmode = 'noinsert:full'
 vim.o.wildoptions = 'pum,fuzzy'
 vim.o.completeopt = 'menu,popup,fuzzy,noinsert'
-vim.o.updatetime = 500 -- delay of the grammar message below the current line
-vim.o.spellsuggest = 'fast,10' -- the default also ranks by sound, bad when the first letter is wrong
-vim.o.spellfile = vim.fn.stdpath 'config' .. '/spell/words.utf-8.add' -- shared by all the languages
+vim.o.updatetime = 500
 vim.opt.guicursor:append('n-v-c-sm-i-ci-ve-r-cr-o:Cursor') -- color from the colorscheme
+
+-- prose filetypes for spell checking, grammar and completion
+vim.g.prose = { 'text', 'markdown', 'tex', 'plaintex', 'typst', 'gitcommit' }
+vim.o.spellsuggest = 'fast,10'
+vim.o.spellfile = vim.fn.stdpath 'config' .. '/spell/words.utf-8.add' -- shared by all the languages
 
 -- the clipboard provider is slow to load, set it up after startup
 vim.schedule(function()
@@ -59,7 +59,6 @@ vim.g.loaded_python3_provider = 0
 
 require 'keymaps'
 require 'autocmd'
-require 'find'
 require 'statusline'
 
 -- plugins are loaded right after the first screen is drawn
@@ -67,6 +66,7 @@ vim.api.nvim_create_autocmd('UIEnter', {
     once = true,
     callback = function()
         vim.schedule(function()
+            require 'find'
             require 'plugins'
             require 'treesitter'
         end)
