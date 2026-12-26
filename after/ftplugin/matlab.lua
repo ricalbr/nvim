@@ -10,4 +10,4 @@ vim.opt_local.fileformat = 'unix'
 vim.opt_local.textwidth = 79
 
 -- matlab comment string
-vim.opt_local.commentstring = '% '
+vim.opt_local.commentstring = '% %s'
