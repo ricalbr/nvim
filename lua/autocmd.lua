@@ -123,12 +123,13 @@ autocmd('FileType', {
     end,
 })
 
--- remove trailing white space
-autocmd("BufWritePre", {
+-- remove trailing white space, without moving the cursor
+autocmd('BufWritePre', {
     group = augroup 'trailspace',
-    pattern = "*",
     callback = function()
-        vim.cmd([[%s/\s\+$//e]])
+        local view = vim.fn.winsaveview()
+        vim.cmd [[keepjumps %s/\s\+$//e]]
+        vim.fn.winrestview(view)
     end,
 })
 
