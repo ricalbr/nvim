@@ -11,20 +11,24 @@ local sections = {
         { 'n',   'q',               'Close help, man, git, quickfix, Oil' },
         { 'n',   '<Leader>pc',      'Remove unused plugins' },
     },
+    { 'Italian keyboard (not while typing text)',
+        { 'nxo', 'ì',               'Same as =: zì spelling suggestions, ìì indent line' },
+        { 'nxo', '-',               'Same as /: search' },
+    },
     { 'Editing',
         { 'n',   'J',               'Join lines (keep cursor)' },
         { 'x',   '< / >',           'Indent and keep selection' },
         { 'nx',  'gc / gcc',        'Toggle comment / on line' },
         { 'n',   '[<Space> ]<Space>', 'Add empty line above / below' },
         { 'nx',  'ga / gA',         'Align / with preview' },
-        { 'n',   'ys / ds / cs',    'Add / delete / change surrounding' },
+        { 'n',   'sa / sd / sr',    'Add / delete / change surrounding' },
         { 'x',   'Sa',              'Add surrounding' },
     },
     { 'Spelling',
         { 'n',   '<Leader>ss',      'Toggle spell checking' },
         { 'i',   '<C-l>',           'Correct the last mistake and keep typing' },
         { 'i',   '<M-a>',           'Add the last mistake to the dictionary' },
-        { 'n',   '<Leader>s=',      'Correct word with the first suggestion' },
+        { 'n',   '<Leader>sa',      'Correct word with the first suggestion' },
         { 'n',   '<Leader>sr',      'Repeat the last correction in the whole buffer' },
         { 'n',   '[s / ]s',         'Prev / next mistake' },
         { 'n',   'z=',              'Choose from the suggestions' },
@@ -64,7 +68,7 @@ local sections = {
         { 'n',   '<Leader>k',       'Show diagnostic under cursor' },
         { 'n',   '[d / ]d',         'Prev / next diagnostic' },
         { 'n',   'K',               'Hover documentation' },
-        { 'n',   '<C-]>',           'Go to definition' },
+        { 'n',   'gd',              'Go to definition (also <C-]>)' },
         { 'n',   'grr / gri / grt', 'References / implementation / type' },
         { 'n',   'grn',             'Rename' },
         { 'nx',  'gra',             'Code action' },
@@ -77,7 +81,7 @@ local sections = {
         { 'n',   'zR / zM',         'Open / close all folds' },
     },
     { 'Text objects',
-        { 'xo',  'a / i + ( " f a t', 'Bracket, quote, call, argument, tag' },
+        { 'xo',  'a / i + b q f a t', 'Bracket, quote, call, argument, tag' },
         { 'xo',  'aa / ii',         'Next text object' },
         { 'xo',  'al / il',         'Last text object' },
         { 'xo',  'ai / ii',         'Indent scope' },
@@ -129,7 +133,8 @@ function M.open()
         add('  ' .. section[1], { 'Title', 2, -1 })
         for _, map in ipairs { unpack(section, 2) } do
             local mode, keys, desc = unpack(map)
-            add(('  %-4s %-19s %s'):format(mode, keys, desc), { 'Comment', 2, 6 }, { 'Special', 7, 7 + #keys })
+            local pad = (' '):rep(19 - vim.api.nvim_strwidth(keys)) -- `%-19s` counts the bytes
+            add(('  %-4s %s%s %s'):format(mode, keys, pad, desc), { 'Comment', 2, 6 }, { 'Special', 7, 7 + #keys })
         end
     end
 

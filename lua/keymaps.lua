@@ -15,9 +15,14 @@ for _, key in ipairs { '<Down>', '<Up>', '<Left>', '<Right>' } do
     keymap({ 'n', 'i' }, key, '<Nop>', opts)
 end
 
+-- italian keyboard: easier keys for symbols that need Shift (`langmap` is not used while typing text)
+vim.o.langmap = 'ì='
+keymap({ 'n', 'x', 'o' }, '-', '/', { desc = 'Search' })
+keymap('n', 'gd', '<C-]>', { desc = 'Go to definition' })
+
 -- spelling
 keymap('n', '<Leader>ss', '<Cmd>set spell!<CR>', { desc = 'Toggle spell checking' })
-keymap('n', '<Leader>s=', '1z=', { desc = 'Correct word with the first suggestion' })
+keymap('n', '<Leader>sa', '1z=', { desc = 'Correct word with the first suggestion' })
 keymap('n', '<Leader>sr', '<Cmd>spellrepall<CR>', { desc = 'Repeat the last correction in the whole buffer' })
 -- `normal!` inside `pcall`: without mistakes nothing changes, and typing goes on in Insert mode
 keymap('i', '<C-l>', [[<C-g>u<Esc><Cmd>lua pcall(vim.cmd, 'normal! [s1z=')<CR>`]a<C-g>u]], { silent = true, desc = 'Correct the last mistake' })
