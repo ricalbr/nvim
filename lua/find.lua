@@ -34,12 +34,23 @@ local function class_of(node)
     if owner then return vim.treesitter.get_node_text(owner, 0), owner:start() + 1 end
 end
 
+local used = {
+    ['local.definition.function'] = true,
+    ['local.definition.method'] = true,
+    ['local.definition.field'] = true,
+    ['local.definition.type'] = true,
+}
+
 -- functions, methods and attributes of the current file, grouped by class; only the classes for `:Class`
 ---@return { name: string, kind: string, line: integer, row: integer, class: string }[]
 local function functions(cmd)
     local parser = vim.treesitter.get_parser(0, nil, { error = false })
     local query = parser and vim.treesitter.query.get(parser:lang(), 'locals')
     if not parser or not query then return {} end
+    -- most of the captures are references and scopes: without them it is 10 times faster
+    for _, name in ipairs(query.captures) do
+        if not used[name] then query.query:disable_capture(name) end
+    end
 
     local groups = { {} } -- functions without a class come first
     local by_class = { [''] = groups[1] }

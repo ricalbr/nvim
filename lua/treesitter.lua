@@ -13,7 +13,13 @@ local function attach(buf)
     if not lang or not vim.treesitter.language.add(lang) then return false end
 
     -- some built-in ftplugins (lua, markdown, help) have already started it
-    if not vim.treesitter.highlighter.active[buf] then vim.treesitter.start(buf, lang) end
+    if not vim.treesitter.highlighter.active[buf] then
+        -- parse first, or the text is drawn without colors for a moment (15 ms for 1500 lines);
+        -- big files are parsed in the background
+        local size = vim.api.nvim_buf_get_offset(buf, vim.api.nvim_buf_line_count(buf))
+        if size < 500000 then vim.treesitter.get_parser(buf, lang):parse() end
+        vim.treesitter.start(buf, lang)
+    end
 
     -- [0][0] keeps the options local to this buffer; a foldmethod set by a ftplugin wins
     if vim.wo.foldmethod == 'manual' and has_query(lang, 'folds') then
