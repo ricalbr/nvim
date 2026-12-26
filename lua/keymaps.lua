@@ -51,9 +51,11 @@ keymap({ 'n', 'x' }, 'gy', '"+y', { desc = 'Copy to system clipboard' })
 keymap('n', 'gp', '"+p', { desc = 'Paste from system clipboard' })
 keymap('x', 'gp', '"+P', { desc = 'Paste from system clipboard' })
 
--- find files and text
+-- find files, functions and text
 keymap('n', '<Leader>sf', ':find ', { desc = 'Find files' })
 keymap('n', '<Leader>sF', '<Cmd>lua require("find").all = true<CR>:find ', { desc = 'Find all files, also hidden and git-ignored' })
+keymap('n', '<Leader>sm', ':Func ', { desc = 'Find function, method or class in the file' })
+keymap('n', '<Leader>m', function() require('find').outline() end, { desc = 'Toggle the map of the functions' })
 keymap('n', '<Leader>sg', function() require('find').grep() end, { desc = 'Grep' })
 keymap({ 'n', 'v' }, '<Leader>sw', function() require('find').grep_word() end, { desc = 'Grep word under cursor' })
 keymap('n', '<Leader>e', '<Cmd>Oil --float .<CR>', { desc = 'Open Oil on current working directory' })
