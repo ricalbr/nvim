@@ -3,7 +3,7 @@ vim.opt_local.softtabstop = 4
 vim.opt_local.expandtab = true
 vim.opt_local.fileformat = 'unix'
 vim.opt_local.foldlevel = 99
-vim.opt_local.commentstring = '//%s' -- avoid /*%s*/ commstring
+vim.opt_local.commentstring = '//%s' -- not the default /*%s*/
 
 -- make program (compile with sanitizers), run by <Leader>rb
 vim.opt_local.makeprg =

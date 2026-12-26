@@ -1,14 +1,16 @@
 -- plugins: required once, right after the first screen is drawn
 
+local function github(repo) return 'https://github.com/' .. repo end
+
 vim.pack.add({
-    { src = 'https://github.com/stevearc/oil.nvim' },
-    { src = 'https://github.com/echasnovski/mini.nvim' },
-    { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main' },
-    { src = 'https://github.com/neovim/nvim-lspconfig' },
-    { src = 'https://github.com/saghen/blink.lib' },
-    { src = 'https://github.com/saghen/blink.cmp' },
-    { src = 'https://github.com/rafamadriz/friendly-snippets' },
-    { src = 'https://github.com/folke/todo-comments.nvim' }
+    github 'stevearc/oil.nvim',
+    github 'echasnovski/mini.nvim',
+    { src = github 'nvim-treesitter/nvim-treesitter', version = 'main' },
+    github 'neovim/nvim-lspconfig',
+    github 'saghen/blink.lib',
+    github 'saghen/blink.cmp',
+    github 'rafamadriz/friendly-snippets',
+    github 'folke/todo-comments.nvim',
 })
 
 -- mini.nvim (load only used modules)
@@ -20,7 +22,9 @@ require('mini.trailspace').setup()
 require('mini.icons').setup()
 require('mini.surround').setup()
 require('mini.indentscope').setup {
-    symbol = '│', draw = { delay = 30, animation = function() return 0 end }, }
+    symbol = '│',
+    draw = { delay = 30, animation = function() return 0 end },
+}
 require('mini.diff').setup {
     view = { style = 'sign', signs = { add = '▌', change = '▌', delete = '▸' } },
     mappings = { apply = 'ha', reset = 'hr' },
@@ -47,7 +51,7 @@ vim.lsp.config('*', {
     capabilities = { textDocument = { completion = { completionList = { applyKindSupport = false } } } },
 })
 vim.lsp.config('rust_analyzer', { settings = { ['rust-analyzer'] = { check = { command = 'clippy' } } } })
-vim.lsp.enable({ "lua_ls", "pyright", "ruff", "clangd", "tinymist", "rust_analyzer", "texlab", "harper_ls" })
+vim.lsp.enable { 'lua_ls', 'pyright', 'ruff', 'clangd', 'tinymist', 'rust_analyzer', 'texlab', 'harper_ls' }
 
 -- diagnostics: only a marker in the sign column, `<Leader>k` shows the message
 vim.diagnostic.config {
@@ -72,13 +76,31 @@ local function complete_path(findstart, base)
     end, vim.fn.getcompletion(base, 'file'))
 end
 
+-- folder and file icons for the completed paths
+local function set_path_kind(_, items)
+    local kind = vim.lsp.protocol.CompletionItemKind
+    for _, item in ipairs(items) do
+        item.kind = vim.endswith(item.label, '/') and kind.Folder or kind.File
+    end
+    return items
+end
+
+-- no snippets for members (`.`, `::`, `->`), paths and strings
+local function allow_snippets(ctx)
+    local col = ctx.bounds.start_col - 1
+    return not ctx.line:sub(col, col):match('[.:>/"\']')
+end
+
+-- prose: <CR> is a new line, unless an item was selected with <Tab>
+local function preselect() return not vim.list_contains(vim.g.prose, vim.bo.filetype) end
+
 -- blink.cmp (lazy on first insert mode)
 vim.api.nvim_create_autocmd('InsertEnter', {
     once = true,
     callback = function()
         -- compile the rust matcher if missing, e.g. after an update (lua is used meanwhile)
-        require("blink.cmp").build()
-        require("blink.cmp").setup({
+        require('blink.cmp').build()
+        require('blink.cmp').setup({
             keymap = {
                 preset = 'default',
                 ['<C-space>'] = { 'show', 'hide' },
@@ -98,10 +120,7 @@ vim.api.nvim_create_autocmd('InsertEnter', {
             appearance = { nerd_font_variant = 'mono' },
             snippets = { preset = 'mini_snippets' }, -- same placeholder keys for all the snippets
             completion = {
-                -- prose: <CR> is a new line, unless an item was selected with <Tab>
-                list = { selection = { preselect = function()
-                    return not vim.list_contains({ 'text', 'markdown', 'tex', 'plaintex', 'typst', 'gitcommit' }, vim.bo.filetype)
-                end } },
+                list = { selection = { preselect = preselect } },
                 documentation = { auto_show = false, window = { border = 'rounded' } },
                 menu = {
                     border = 'rounded',
@@ -116,26 +135,14 @@ vim.api.nvim_create_autocmd('InsertEnter', {
                         score_offset = 3,
                         opts = { complete_func = function() return complete_path end },
                         override = { get_trigger_characters = function() return { '/' } end },
-                        transform_items = function(_, items)
-                            local kind = vim.lsp.protocol.CompletionItemKind
-                            for _, item in ipairs(items) do
-                                item.kind = vim.endswith(item.label, '/') and kind.Folder or kind.File
-                            end
-                            return items
-                        end,
+                        transform_items = set_path_kind,
                     },
-                    -- no snippets for members (`.`, `::`, `->`), paths and strings
-                    snippets = {
-                        should_show_items = function(ctx)
-                            local col = ctx.bounds.start_col - 1
-                            return not ctx.line:sub(col, col):match('[.:>/"\']')
-                        end,
-                    },
+                    snippets = { should_show_items = allow_snippets },
                 },
             },
             signature = { enabled = true, trigger = { enabled = false }, window = { border = 'rounded' } },
             cmdline = { enabled = false }, -- use the built-in one, see find.lua
-            fuzzy = { implementation = "prefer_rust" },
+            fuzzy = { implementation = 'prefer_rust' },
         })
     end,
 })

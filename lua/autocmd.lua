@@ -3,30 +3,17 @@ local function augroup(name)
     return vim.api.nvim_create_augroup('nvim' .. name, { clear = true })
 end
 
--- dont list quickfix buffers
+-- close utility buffers with q, and leave them out of the buffer list
 autocmd('FileType', {
-    group = augroup 'quickfix',
-    pattern = 'qf',
-    callback = function()
-        vim.opt_local.buflisted = false
-    end,
-})
-
--- map q to :close for utility buffers
-autocmd({ 'FileType' }, {
     group = augroup 'close_with_q',
     pattern = { 'git', 'help', 'man', 'lspinfo', 'oil', 'qf' },
     callback = function(event)
         vim.bo[event.buf].buflisted = false
         vim.schedule(function()
             vim.keymap.set('n', 'q', function()
-                vim.cmd 'close'
+                vim.cmd.close()
                 pcall(vim.api.nvim_buf_delete, event.buf, { force = true })
-            end, {
-                buffer = event.buf,
-                silent = true,
-                desc = 'Quit buffer',
-            })
+            end, { buffer = event.buf, silent = true, desc = 'Quit buffer' })
         end)
     end,
 })
@@ -35,43 +22,30 @@ autocmd({ 'FileType' }, {
 autocmd({ 'FocusGained', 'TermClose', 'TermLeave' }, {
     group = augroup 'checktime',
     callback = function()
-        if vim.bo.buftype ~= 'nofile' then
-            vim.cmd 'checktime'
-        end
+        if vim.bo.buftype ~= 'nofile' then vim.cmd.checktime() end
     end,
 })
 
 -- highlight on yank
 autocmd('TextYankPost', {
     group = augroup 'highlight_yank',
-    callback = function()
-        vim.hl.hl_op()
-    end,
+    callback = function() vim.hl.hl_op() end,
 })
 
 -- go to last loc when opening a buffer
 autocmd('BufReadPost', {
     group = augroup 'last_loc',
     callback = function(event)
-        local exclude = { 'gitcommit' }
-        local buf = event.buf
-        if vim.tbl_contains(exclude, vim.bo[buf].filetype) then
-            return
-        end
-        local mark = vim.api.nvim_buf_get_mark(buf, '"')
-        local lcount = vim.api.nvim_buf_line_count(buf)
-        if mark[1] > 0 and mark[1] <= lcount then
-            pcall(vim.api.nvim_win_set_cursor, 0, mark)
-        end
+        if vim.bo[event.buf].filetype == 'gitcommit' then return end
+        -- `pcall`: the mark may be missing, or after the end of the file
+        pcall(vim.api.nvim_win_set_cursor, 0, vim.api.nvim_buf_get_mark(event.buf, '"'))
     end,
 })
 
 -- don't auto comment new line
-autocmd({ 'BufWinEnter' }, {
+autocmd('BufWinEnter', {
     group = augroup 'no_comment_newline',
-    callback = function()
-        vim.cmd 'set formatoptions-=cro'
-    end,
+    command = 'set formatoptions-=cro',
 })
 
 -- set 'spelllang' from the most common words at the beginning of the file, both languages if unsure
@@ -88,10 +62,10 @@ local function detect_language(buf)
     vim.bo[buf].spelllang = en == it and 'en,it' or en > it and 'en' or 'it'
 end
 
--- enable spell checking for certain file types
+-- enable spell checking for prose
 autocmd('FileType', {
     group = augroup 'wrap_spell',
-    pattern = { 'text', 'tex', 'plaintex', 'typst', 'gitcommit', 'markdown' },
+    pattern = vim.g.prose,
     callback = function(event)
         vim.opt_local.wrap = true
         if event.match ~= 'gitcommit' then
@@ -140,7 +114,7 @@ autocmd('CursorMoved', {
         if vim.v.hlsearch == 1 and vim.fn.searchcount().exact_match == 0 then
             vim.schedule(function() vim.cmd.nohlsearch() end)
         end
-    end
+    end,
 })
 
 -- LSP auto-format on save
@@ -149,23 +123,25 @@ autocmd('LspAttach', {
     callback = function(args)
         local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
 
-        if not client:supports_method('textDocument/willSaveWaitUntil')
-            and client:supports_method('textDocument/formatting') then
-            autocmd('BufWritePre', {
-                group = augroup('lsp_format' .. args.buf), -- one per buffer: `augroup` clears the group
-                buffer = args.buf,
-                callback = function()
-                    vim.lsp.buf.format({ bufnr = args.buf, client_id = client.id, timeout_ms = 1000 })
-                end,
-            })
+        if client:supports_method('textDocument/willSaveWaitUntil')
+            or not client:supports_method('textDocument/formatting') then
+            return
         end
+
+        autocmd('BufWritePre', {
+            group = augroup('lsp_format' .. args.buf), -- one per buffer: `augroup` clears the group
+            buffer = args.buf,
+            callback = function()
+                vim.lsp.buf.format({ bufnr = args.buf, client_id = client.id, timeout_ms = 1000 })
+            end,
+        })
     end,
 })
 
 -- overload q and w command
-vim.api.nvim_command 'command! Q q'
-vim.api.nvim_command 'command! W w'
-vim.api.nvim_command 'command! Wq wq'
+vim.cmd 'command! Q q'
+vim.cmd 'command! W w'
+vim.cmd 'command! Wq wq'
 
 -- write file with sudo
 vim.cmd.cnoreabbrev { 'w!!', 'w !sudo tee > /dev/null %<CR>' }

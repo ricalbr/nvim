@@ -7,6 +7,9 @@ vim.loader.enable()
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
+-- filetypes of prose: spell checking, grammar and completion depend on it
+vim.g.prose = { 'text', 'markdown', 'tex', 'plaintex', 'typst', 'gitcommit' }
+
 -- general options
 vim.o.undofile = true
 vim.o.mouse = 'a'

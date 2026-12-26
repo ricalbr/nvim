@@ -17,12 +17,7 @@ return {
     end,
     settings = {
         clangd = {
-            InlayHints = {
-                Designators = true,
-                Enabled = true,
-                ParameterNames = true,
-                DeducedTypes = true,
-            },
+            InlayHints = { Enabled = true, ParameterNames = true, DeducedTypes = true, Designators = true },
         },
     },
 }

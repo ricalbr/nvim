@@ -33,14 +33,18 @@ vim.api.nvim_create_autocmd({ 'UIEnter', 'DirChanged', 'FocusGained', 'ShellCmdP
 
 -- mode and branch have a fixed width, so that nothing moves when they change
 function M.render()
-    local mode = modes[vim.fn.mode()] or { 'OTHER', 'Other' }
-    local count = vim.diagnostic.count(0)                                              -- indexed by severity: 1 error, 2 warning
+    local label, highlight = unpack(modes[vim.fn.mode()] or { 'OTHER', 'Other' })
+    local count = vim.diagnostic.count(0) -- indexed by severity: 1 error, 2 warning
     local ft = vim.bo.filetype
     local icon = MiniIcons and ft ~= '' and MiniIcons.get('filetype', ft) .. ' ' or '' -- loaded after the first screen
     local encoding = vim.bo.fileencoding ~= '' and vim.bo.fileencoding or vim.o.encoding
-    return ('%%#MiniStatuslineMode%s# %-8s %%#Normal#%%< %%-8(%s%%)  \u{ea87} %d \u{ea6c} %d%%=%%t  Ln %%{line(".")}, Col %%v  %s  %s  %s%s ')
-        :format(mode[2], mode[1], branch, count[1] or 0, count[2] or 0, encoding:upper(), eol[vim.bo.fileformat], icon,
-            ft)
+    return table.concat {
+        ('%%#MiniStatuslineMode%s# %-8s '):format(highlight, label),
+        '%#Normal#%< %-8(' .. branch .. '%)',
+        ('  \u{ea87} %d \u{ea6c} %d'):format(count[1] or 0, count[2] or 0),
+        '%=%t  Ln %{line(".")}, Col %v',
+        '  ' .. encoding:upper() .. '  ' .. eol[vim.bo.fileformat] .. '  ' .. icon .. ft .. ' ',
+    }
 end
 
 return M
