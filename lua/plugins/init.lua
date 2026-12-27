@@ -51,7 +51,12 @@ vim.lsp.config('*', {
     capabilities = { textDocument = { completion = { completionList = { applyKindSupport = false } } } },
 })
 vim.lsp.config('rust_analyzer', { settings = { ['rust-analyzer'] = { check = { command = 'clippy' } } } })
-vim.lsp.enable { 'lua_ls', 'pyright', 'ruff', 'clangd', 'tinymist', 'rust_analyzer', 'texlab', 'harper_ls' }
+-- as a table: the default `cmd` is a function, an error at every file if the server is not installed
+vim.lsp.config('jsonls', { cmd = { 'vscode-json-language-server', '--stdio' } })
+vim.lsp.config('yamlls', { cmd = { 'yaml-language-server', '--stdio' } })
+vim.lsp.enable {
+    'lua_ls', 'pyright', 'ruff', 'clangd', 'tinymist', 'rust_analyzer', 'texlab', 'harper_ls', 'jsonls', 'yamlls',
+}
 
 -- diagnostics: only a marker in the sign column, `<Leader>k` shows the message
 vim.diagnostic.config {

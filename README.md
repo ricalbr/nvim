@@ -6,7 +6,12 @@ install neovim, the tools and the language servers (Void Linux).
 ```bash
 sudo xbps-install -S neovim git curl ripgrep wl-clipboard cargo tree-sitter-cli \
     clang-tools-extra lua-language-server pyright ruff tinymist typst \
-    rust rust-analyzer texlab harper-ls texlive-core pandoc zathura zathura-pdf-mupdf
+    rust rust-analyzer texlab harper-ls yaml-language-server texlive-core pandoc zathura zathura-pdf-mupdf
+```
+
+the json server is not packaged for Void, install it with npm:
+```bash
+npm install -g vscode-langservers-extracted
 ```
 
 clone this repository into the neovim configuration directory:
