@@ -4,7 +4,7 @@ local M = {}
 vim.o.findfunc = "v:lua.require'find'.find"
 vim.o.grepprg = 'rg --vimgrep --smart-case --hidden --glob=!.git'
 
--- files and directories left out when finding all the files
+-- files and directories left out when finding or grepping all the files
 local blacklist = { '.git', '.venv', 'venv', 'node_modules', '__pycache__', '.*_cache', '*.pyc', '*.o' }
 
 M.all = false -- also find hidden and git-ignored files, until the command line is left
@@ -254,10 +254,15 @@ vim.api.nvim_create_autocmd('CmdlineLeave', {
 })
 
 -- grep
-local function grep(pattern)
+local function grep(pattern, all)
     if not pattern or pattern == '' then return end
+    local args = { '--', vim.fn.shellescape(pattern) }
+    if all then
+        for _, name in ipairs(blacklist) do table.insert(args, 1, vim.fn.shellescape('--glob=!' .. name)) end
+        table.insert(args, 1, '--no-ignore')
+    end
     vim.cmd.grep {
-        args = { '--', vim.fn.shellescape(pattern) },
+        args = args,
         bang = true,
         magic = { file = false, bar = false }, -- keep `%`, `#` and `|` literal
         mods = { silent = true },
@@ -266,6 +271,11 @@ local function grep(pattern)
 end
 
 function M.grep() vim.ui.input({ prompt = 'Grep: ' }, grep) end
+
+-- also in the git-ignored files
+function M.grep_all()
+    vim.ui.input({ prompt = 'Grep all: ' }, function(pattern) grep(pattern, true) end)
+end
 
 function M.grep_word() grep(vim.fn.expand('<cword>')) end
 

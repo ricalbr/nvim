@@ -54,6 +54,7 @@ local sections = {
         { 'n',   '<Leader>sm',      'Find function, method or class, <CR> keeps the map open' },
         { 'n',   '<Leader>sc',      'Find class, <CR> keeps the map open' },
         { 'n',   '<Leader>sg',      'Grep' },
+        { 'n',   '<Leader>sG',      'Grep all files' },
         { 'nx',  '<Leader>sw',      'Grep word under cursor' },
         { 'n',   '[q / ]q',         'Prev / next quickfix item' },
         { 'n',   '[b / ]b',         'Prev / next buffer' },

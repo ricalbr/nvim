@@ -62,6 +62,7 @@ keymap('n', '<Leader>sF', '<Cmd>lua require("find").all = true<CR>:find ', { des
 keymap('n', '<Leader>sm', ':Func ', { desc = 'Find function, method or class, <CR> keeps the map open' })
 keymap('n', '<Leader>sc', ':Class ', { desc = 'Find class, <CR> keeps the map open' })
 keymap('n', '<Leader>sg', function() require('find').grep() end, { desc = 'Grep' })
+keymap('n', '<Leader>sG', function() require('find').grep_all() end, { desc = 'Grep all files' })
 keymap({ 'n', 'v' }, '<Leader>sw', function() require('find').grep_word() end, { desc = 'Grep word under cursor' })
 keymap('n', '<Leader>e', '<Cmd>Oil --float .<CR>', { desc = 'Open Oil on current working directory' })
 
