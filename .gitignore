@@ -2,3 +2,6 @@
 *.md
 !README.md
 README.pdf
+
+# compiled spelling words
+spell/words.utf-8.add.spl

@@ -80,6 +80,11 @@ autocmd('FileType', {
         local win = vim.api.nvim_get_current_win()
         vim.schedule(function()
             if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == event.buf then
+                -- the compiled words are not in git: rebuild them after a clone or a pull
+                local words = vim.o.spellfile
+                if vim.fn.getftime(words) > vim.fn.getftime(words .. '.spl') then
+                    vim.cmd.mkspell { words, bang = true, mods = { silent = true } }
+                end
                 vim.wo[win][0].spell = true
             end
         end)

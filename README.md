@@ -39,7 +39,7 @@ plugins and treesitter parsers are installed automatically at first start.
 
 ## spelling
 the language (English or Italian) is detected when a file is opened and at every save. `harper-ls` checks the English grammar.
-- `spell/words.utf-8.add`: words added with `zg` or `<M-a>`, valid in both languages
+- `spell/words.utf-8.add`: words added with `zg` or `<M-a>`, valid in both languages. Its `.spl` is not tracked, it is rebuilt when missing or outdated
 - `spell/en.utf-8.add`: English only, marks the lowercase `i` as wrong
 - `spell/it.utf-8.spl`: built from the [LibreOffice dictionary](https://github.com/LibreOffice/dictionaries/tree/master/it_IT). To update it (about 2 minutes):
 ```bash
